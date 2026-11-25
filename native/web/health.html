@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QuantTrade Next · Health</title>
+<style>
+:root{--bg:#0b0f17;--panel:#141a26;--line:#1e2a3e;--text:#dfe6f3;--mute:#8593b0;--ok:#00e090;--warn:#f5c46b;--bad:#ff3f5e}
+body{margin:0;padding:16px;background:var(--bg);color:var(--text);font:13px system-ui,-apple-system,sans-serif}
+h1{font-size:16px;margin:0 0 4px} a{color:#00c8bc} small{color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.k{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)} .v{font-size:15px;font-weight:700;margin-top:2px;word-break:break-word}
+.ok{color:var(--ok)} .warn{color:var(--warn)} .bad{color:var(--bad)}
+.msg{margin-top:12px;padding:8px 10px;border-radius:6px;border:1px solid var(--line);background:var(--panel)}
+</style></head><body>
+<h1>QuantTrade Next · Health <small id="t"></small></h1>
+<small>PAPER SIMULATION ONLY · live broker execution disabled · <a href="/">desk</a> · refreshes every 5 s</small>
+<div id="msg" class="msg">Loading…</div>
+<div class="grid" id="g"></div>
+<script>
+const g=document.getElementById('g'),m=document.getElementById('msg');
+const tone=v=>/^(LIVE|RUNNING|OK|STREAMING|true)$/.test(String(v))?'ok':/STALE|STALLED|ERROR|FAILED|AUTH|false|UNAVAILABLE/.test(String(v))?'bad':'warn';
+const card=(k,v)=>`<div class="card"><div class="k">${k}</div><div class="v ${tone(v)}">${String(v??'—').replace(/[<>&]/g,'')}</div></div>`;
+const advice=h=>h.feed_state==='AUTH REQUIRED'?(h.auth&&h.auth.mode==='analytics'?'Analytics Token missing, expired or revoked: generate a new one in Upstox Developer Apps → Analytics, put it in .env locally, restart.':'Open /auth/login on this Mac and complete the Upstox login (daily in OAuth mode).')
+ :h.engine==='STALLED'?'Engine heartbeat stopped: stop the app (Ctrl+C) and start it again; positions reload from SQLite.'
+ :h.feed_state==='BOOTSTRAP FAILED'?'Warm-up stopped (see last error): no rule is evaluated this session. Stop the app (Ctrl+C) and start it again; cached history reloads in seconds.'
+ :h.feed_state==='FEED ERROR'?'Feed error: check internet. The app retries with backoff (1 s → 60 s); see last error below.'
+ :h.feed_state==='DATA STALE'?'No fresh quotes: check internet / Mac sleep. New entries are paused; exits wait for fresh trades.'
+ :h.feed_state==='SESSION CLOSED'?'Session closed (weekend, holiday, after hours or a new date: restart the app for a new session).'
+ :'No action needed.';
+async function load(){try{const r=await fetch('/api/health');const h=await r.json();document.getElementById('t').textContent=new Date().toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata'})+' IST';
+ m.textContent=advice(h)+(h.last_error?' · Last error: '+h.last_error:'');
+ const f=h.feed||{},b=h.bootstrap||{};
+ g.innerHTML=[card('Feed state',h.feed_state),card('Engine',h.engine+' · heartbeat '+(h.engine_heartbeat_age_s??'—')+' s'),card('Auth',(h.auth?.mode||'?')+' · '+(h.auth?.authenticated?'OK':'NOT AUTHENTICATED')+(h.auth?.expires_utc?' · expires '+h.auth.expires_utc:'')),
+ card('Provider',h.provider),card('Universe / quotes',h.universe_size+' / '+h.quotes),card('Subscribed / acknowledged',(f.subscribed??'—')+' / '+(f.acknowledged??'—')),
+ card('Last feed message (UTC)',f.last_message_utc),card('Reconnects / next retry',(f.reconnects??0)+' / '+(f.next_retry_s??'—')+' s'),card('Decode errors / duplicates',(f.decode_errors??0)+' / '+(f.duplicates??0)),
+ card('Market status (NSE_EQ)',f.market_status),card('Warm-up',(b.stage||'—')+' · '+(b.done??0)+'/'+(b.total??0)+(b.duration_s?' · '+Math.round(b.duration_s/60)+' min':'')),card('Bootstrap errors',h.bootstrap_errors),
+ card('Last evaluation',(h.last_eval_utc||'—')+' · '+(h.last_eval_ms??'—')+' ms'),card('News API',h.news?.status),card('EOD report written',h.eod_written),card('Live broker execution',h.live_broker_execution)].join('');
+}catch(e){m.textContent='App not reachable: '+e.message;g.innerHTML='';}}
+load();setInterval(load,5000);
+</script></body></html>

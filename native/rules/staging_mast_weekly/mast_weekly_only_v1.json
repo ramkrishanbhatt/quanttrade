@@ -1,0 +1,63 @@
+{
+ "id": "MAST_WEEKLY_ONLY_V1",
+ "status": "STAGED_NOT_ACTIVE",
+ "description": "Weekly MAST state-transition paper experiment. Completed NSE ISO weeks only. BULL = close > SMA10 and close > Supertrend(10,3); BEAR = mirror. Fresh transition -> paper entry at the first valid fresh quote of the next trading session; LONG exits when the completed-week state is no longer BULL (multi-day). SHORT is a same-session trade squared off at 15:20. No other filters, vetoes, scores, targets, trails, VWAP or 15:20 exits.",
+ "mast": {
+  "sma_length": 10,
+  "atr_length": 10,
+  "factor": 3.0,
+  "source": "close",
+  "supertrend_src": "hl2",
+  "equality": "NEUTRAL"
+ },
+ "data_quality": {
+  "warmup_weeks": 52,
+  "max_week_gap": 3,
+  "post_gap_unknown_weeks": 10,
+  "ca_gap_pct": 35.0,
+  "ca_week_move_pct": 100.0,
+  "ca_break": "restart indicator; full warm-up"
+ },
+ "ranking": {
+  "order": [
+   "signal_available_time",
+   "symbol",
+   "side"
+  ],
+  "note": "No score ranking; deterministic tie-break only"
+ },
+ "execution": {
+  "mode": "PAPER",
+  "broker_orders": false,
+  "quote_max_age_s": 90,
+  "fallback_quantity": 100,
+  "quantity_rule": "captured Chartink 'Daily buy avg qty' frozen at entry when genuinely available, else labelled 100-share fallback",
+  "backtest_notional_inr": 100000,
+  "shorts": "SAME_SESSION_ONLY: enter at first valid quote of the eligible session, square off 15:20 the same day; never held overnight",
+  "short_mode": "INTRADAY_SAME_SESSION",
+  "short_square_off": "15:20"
+ },
+ "costs": {
+  "status": "ASSUMPTION_DELIVERY_RATES_UNVERIFIED",
+  "brokerage_per_order_inr": 20.0,
+  "brokerage_pct_cap": 0.1,
+  "stt_each_side_pct": 0.1,
+  "exchange_txn_pct": 0.00297,
+  "sebi_pct": 0.0001,
+  "stamp_buy_pct": 0.015,
+  "dp_charge_per_sell_inr": 15.93,
+  "gst_pct": 18.0
+ },
+ "freeze": "Staged during rule freeze (ends 2026-11-01 23:59 IST). Does not modify any existing strategy. Starting the runner is an activation requiring explicit user approval.",
+ "costs_intraday": {
+  "status": "ASSUMPTION_INTRADAY_RATES_UNVERIFIED",
+  "brokerage_per_order_inr": 20.0,
+  "brokerage_pct_cap": 0.03,
+  "stt_each_side_pct": 0.0125,
+  "exchange_txn_pct": 0.00297,
+  "sebi_pct": 0.0001,
+  "stamp_buy_pct": 0.003,
+  "dp_charge_per_sell_inr": 0.0,
+  "gst_pct": 18.0
+ }
+}

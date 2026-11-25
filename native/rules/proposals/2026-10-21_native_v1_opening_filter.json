@@ -1,0 +1,12 @@
+{
+ "status": "PROPOSED",
+ "title": "Opening filter: no new entries before 09:45 (shadow test first)",
+ "parent_config": "native_v1@f00e3ab75c00c6ab",
+ "change": {"entry.first_new_entry_ist": "09:45"},
+ "how_to_test": "Copy rules/native_v1_main.json to a new SHADOW ruleset (new ruleset_id, role SHADOW) with only this change; restart after 15:30. Main stays frozen. Compare in Rule Lab over >= 10 comparable sessions.",
+ "evidence": "Session 2026-10-21, snapshot ~10:30 IST (partial day, 53 of 80 positions still open). native_v1: entries 09:20-09:44 n=24, mean -0.67%, median -0.81%, 14 stopped out; entries 09:45+ n=13, mean -0.08%, median -0.16%, 1 stopped out. native_v1_shadow: 09:20-09:44 n=25, mean -0.68%, 16 stopped out; 09:45+ n=18, mean +0.06%, 2 stopped out. The per-bucket cap of 5 new entries was hit at every bucket 09:20-09:40. 24 of 37 main positions never reached +0.5% MFE.",
+ "limitations": "One session, partial day. Later entries had less time to fail (time-in-trade bias). Opening-range behaviour varies by regime; needs >= 10 sessions before any review. May also skip genuine early leaders (e.g. LTTS qualified at 09:20).",
+ "alternative": "Softer variant to test in a second shadow if wanted: keep 09:20 start but cap selection.max_new_entries_per_bucket at 2 for buckets before 09:45 (needs a code change: the cap is not time-dependent today).",
+ "author": "Claude (requested by user)",
+ "date": "2026-10-21"
+}

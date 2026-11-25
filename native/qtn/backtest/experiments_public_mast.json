@@ -1,0 +1,66 @@
+{
+  "id": "PUBLIC_MAST_EXITS_2026_11_03_V1",
+  "activation": "NEVER_AUTOLOAD_RESEARCH_ONLY",
+  "registered": "2026-11-03, before any public-data result was computed",
+  "data": "Yahoo Finance daily (split-adjusted, not dividend-adjusted) resampled to ISO weeks with qtn.mast_core; universe = symbols of the live MAST weekly cache plus NIFTY (current list: survivor-biased)",
+  "window": "long entries from 2010-01-04; latest 30% of entry weeks reported separately; nothing tuned",
+  "R": "1.5 x weekly ATR10 at the signal week",
+  "long_variants": [
+    {
+      "id": "BASELINE",
+      "rule": "live MAST_WEEKLY_ONLY_V1: exit at next week open when completed week is no longer BULL"
+    },
+    {
+      "id": "EXIT_ST_ONLY",
+      "rule": "replace baseline exit: exit at next week open only when completed close < Supertrend(10,3); hold through NEUTRAL"
+    },
+    {
+      "id": "BREAKEVEN_AFTER_1R",
+      "rule": "baseline plus: after a completed close >= entry + R, stop = entry from the next week; fill min(open, stop)"
+    },
+    {
+      "id": "TRAIL_1R_1P5ATR",
+      "rule": "baseline plus Astra trail: armed at entry + R, highest close - 1.5 x ATR10, next week only"
+    },
+    {
+      "id": "TIME_8W",
+      "rule": "baseline or open after eight completed holding weeks, whichever first"
+    },
+    {
+      "id": "STOP_2ATR",
+      "rule": "baseline plus fixed stop entry - 2 x ATR10(signal) from entry week; fill min(open, stop)"
+    },
+    {
+      "id": "NIFTY_BULL_FILTER",
+      "rule": "baseline exits; only entries whose signal week has NIFTY completed-week MAST state BULL"
+    }
+  ],
+  "short_variants": [
+    {
+      "id": "SHORT_SAME_SESSION",
+      "rule": "live short: first session of week t+1, enter daily open, exit daily close (proxy for 15:20 square-off), intraday costs"
+    },
+    {
+      "id": "SHORT_NIFTY_BEAR_FILTER",
+      "rule": "same, only when NIFTY signal-week state is BEAR"
+    }
+  ],
+  "variant_count": 12,
+  "v2_post_hoc": {
+    "registered": "2026-11-03, AFTER seeing V1 results (giveback finding); post-hoc, weaker evidence, forward validation required",
+    "long_variants": [
+      {
+        "id": "DAILY_ST_EXIT",
+        "rule": "same weekly entry; exit at next daily open when a daily close < daily Supertrend(10,3), or the baseline weekly exit if earlier"
+      },
+      {
+        "id": "HALF_AT_2R",
+        "rule": "book half at entry + 2R (fill max(open, target)) the first week the high reaches it; the rest exits on baseline. Research only: partial exits are not activated"
+      },
+      {
+        "id": "LOCK_50PCT_AFTER_10",
+        "rule": "after a completed close >= entry +10%, stop = entry + 50% of (highest close - entry), ratchets, live next week; fill min(open, stop)"
+      }
+    ]
+  }
+}

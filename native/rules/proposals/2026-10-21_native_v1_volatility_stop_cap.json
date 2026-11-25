@@ -1,0 +1,12 @@
+{
+ "status": "PROPOSED",
+ "title": "Volatility-aware stop-distance cap: 2% normally, up to 3.5% only for high-ATR movers (research only)",
+ "parent_config": "native_v1@f00e3ab75c00c6ab",
+ "change": {"risk.maximum_stop_distance_pct": "2.0 by default; up to 3.5 when the stock's daily ATR% (d_atr14 / prev close) is above a threshold to be calibrated from stored data"},
+ "requires_code_change": true,
+ "code_change_note": "qtn/engine.py entry_plan applies one fixed maximum_stop_distance_pct. A per-stock cap needs an engine change, and the engine is frozen: build it only as a separate research/shadow runner after explicit approval. The config-only half (flat 3.5%) is already being tested by native_v1_shadow@7f85c71d3e4bf1e7.",
+ "evidence": "Session 2026-10-21, ~10:30 IST: LTTS (day's top gainer, +11%) qualified as DIAMOND for native_v1 at every bucket from 09:20 but was rejected each time with INVALID_OR_EXCESSIVE_STOP_DISTANCE (2% cap); native_v1_shadow (3.5% cap) took it at 09:20: MFE +4.74%, +1.58% at 10:30. The same flat 3.5% cap also produced the shadow's three worst losses: TARIL -2.86% (risk 3.06%), STLTECH -2.46% (2.26%), BBOX -2.33% (2.62%). Closed-trade booked: main -0.35%, shadow -0.26% (too close to call).",
+ "limitations": "One session, one big winner. Threshold must be calibrated on stored sessions (tools/exit_variant_replay.py data) before any shadow run, not fitted to LTTS.",
+ "author": "Claude (requested by user)",
+ "date": "2026-10-21"
+}

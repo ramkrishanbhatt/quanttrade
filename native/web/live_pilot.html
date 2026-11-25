@@ -1,0 +1,246 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QuantTrade · Live Pilot Console</title>
+<style>
+:root{--bg:#0b0f17;--panel:#141a26;--line:#1e2a3e;--text:#dfe6f3;--mute:#8593b0;--ok:#00e090;--warn:#f5c46b;--bad:#ff3f5e;--acc:#00c8bc}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:var(--bg);color:var(--text);font:13px system-ui,-apple-system,sans-serif}
+h1{font-size:16px;margin:0 0 4px} h2{font-size:13px;margin:0 0 10px;letter-spacing:.04em} small,.mute{color:var(--mute)}
+.banner{margin:10px 0;padding:8px 10px;border-radius:6px;border:1px solid #5a4a1e;background:#221c0e;color:var(--warn)}
+.cols{display:grid;grid-template-columns:minmax(280px,360px) 1fr;gap:12px;margin-top:12px}
+@media (max-width:820px){.cols{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
+.broker{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.icon{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:15px;background:#2a1a2e;color:#e8a3c6;border:2px solid var(--line)}
+.icon.CONNECTED{border-color:var(--ok)} .icon.EXPIRED{border-color:var(--warn)} .icon.CONNECTING{border-color:var(--acc)}
+.chip{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid var(--line)}
+.s-CONNECTED{color:var(--ok);border-color:#0d5b40} .s-DISCONNECTED{color:var(--mute)} .s-EXPIRED{color:var(--warn);border-color:#5a4a1e} .s-CONNECTING{color:var(--acc)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:8px 0} .kv div:nth-child(odd){color:var(--mute)}
+button{background:#1b2536;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}
+button.primary{background:#0f3a37;border-color:#155e58;color:#bff6f1} button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.locks{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.lock{padding:3px 8px;border-radius:6px;background:#10161f;border:1px solid var(--line);color:var(--mute);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+label{display:block;font-size:11px;color:var(--mute);margin-bottom:3px}
+input,select{width:100%;background:#0e131c;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit}
+input:focus,select:focus{outline:1px solid var(--acc)}
+.modes{display:flex;gap:16px;align-items:center;margin-bottom:10px} .modes label{display:inline;font-size:13px;color:var(--text)}
+.note{font-size:12px;color:var(--mute);margin-top:4px}
+.errs{margin-top:10px;color:var(--bad)} .errs li{margin:2px 0} .okmsg{margin-top:10px;color:var(--ok)}
+ul.block{margin:6px 0 0;padding-left:18px;color:var(--warn)} ul.block li{margin:3px 0}
+fieldset{border:1px solid var(--line);border-radius:8px;padding:10px;margin:0 0 10px} legend{color:var(--mute);font-size:11px;padding:0 4px}
+.prop{grid-column:1/-1;margin-top:0;border-color:#2c3f5e} .tag{font-size:10px;padding:1px 6px;border-radius:4px;border:1px solid #5a4a1e;color:var(--warn);margin-left:6px}
+table.t{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px} table.t td,table.t th{border-bottom:1px solid var(--line);padding:3px 6px;text-align:left} table.t th{color:var(--mute);font-weight:600}
+.def{font-size:12px;background:#0e131c;border:1px solid var(--line);border-radius:6px;padding:8px;margin-top:6px;white-space:pre-wrap}
+</style></head><body>
+<h1>Live Pilot Console <small id="t"></small></h1>
+<small>Offline simulator only · no real orders can be sent from this page · paper apps unaffected</small>
+<div class="banner">Connecting the broker never turns on live trading. Live mode stays refused by the server until every blocker below is cleared <b>and</b> you write the authorization file yourself.</div>
+
+<div class="cols">
+ <div>
+  <div class="card">
+   <h2>BROKER CONNECTION</h2>
+   <label for="bsel">Broker</label><select id="bsel" style="margin-bottom:10px"></select>
+   <div class="broker"><div class="icon" id="icon">SIM</div>
+    <div><div><b id="bname">Simulator</b> <span class="chip" id="state">…</span></div><div class="mute" id="kind"></div></div></div>
+   <div class="kv">
+    <div>Session expires</div><div id="exp">—</div>
+    <div>Last reconciliation</div><div id="rec">—</div>
+    <div>Kill switch</div><div id="kill">—</div>
+    <div>Live trading</div><div class="bad">off</div>
+   </div>
+   <div class="row"><button class="primary" id="bconn">Connect</button><button id="bdisc">Disconnect</button><button id="brec">Reconcile</button></div>
+   <div class="note" id="connmsg"></div>
+   <div class="note">Upstox live uses the paper app's existing daily login and is read-only here: order placement is disabled in code. The sandbox reads a token file you create. This console never asks for a password.</div>
+  </div>
+  <div class="card" style="margin-top:12px">
+   <h2>LIVE READINESS</h2>
+   <div id="auth" class="mute"></div>
+   <ul class="block" id="blockers"></ul>
+  </div>
+ </div>
+
+ <form class="card" id="f" autocomplete="off">
+  <h2>PILOT SETTINGS <small id="hash"></small></h2>
+  <div class="modes"><span class="mute">Mode</span>
+   <label><input type="radio" name="mode" value="PAPER_SIM" checked style="width:auto"> Paper (simulator)</label>
+   <label title="Refused until every live blocker is cleared"><input type="radio" name="mode" value="LIVE" id="mlive" disabled style="width:auto"> Live</label></div>
+  <div class="locks" id="locks"></div>
+  <fieldset><legend>Money</legend><div class="grid">
+   <div><label for="total_budget_inr">Funded pilot budget (₹)</label><input id="total_budget_inr" type="number" step="any" min="0" placeholder="proposal: 25000"></div>
+   <div><label for="max_deployed_inr">Max deployed amount (₹)</label><input id="max_deployed_inr" type="number" step="any" min="0" placeholder="proposal: 20000"></div>
+   <div><label for="max_order_notional_inr">Per-order limit (₹)</label><input id="max_order_notional_inr" type="number" step="any" min="0" placeholder="proposal: 5000"></div>
+   <div><label for="max_symbol_notional_inr">Per-symbol limit (₹)</label><input id="max_symbol_notional_inr" type="number" step="any" min="0" placeholder="proposal: 5000"></div>
+  </div><div class="note">Quantity is always whole shares within the per-order limit; if one share costs more than the limit, the trade is skipped.</div></fieldset>
+  <fieldset><legend>Positions</legend><div class="grid">
+   <div><label for="stage">Stage</label><select id="stage"><option value="">choose…</option><option value="2">2 · one-share connectivity test</option><option value="3">3 · limited strategy pilot</option></select></div>
+   <div><label for="max_open_positions">Max open positions</label><input id="max_open_positions" type="number" step="1" min="1" placeholder="proposal: 4"></div>
+   <div><label for="max_entries_per_day">Max entries per day</label><input id="max_entries_per_day" type="number" step="1" min="1" placeholder="proposal: 2"></div>
+   <div><label for="allowed_symbols">Allowed symbols (comma separated; empty = any)</label><input id="allowed_symbols" placeholder="stage 2: exactly one, e.g. ITC"></div>
+  </div></fieldset>
+  <fieldset><legend>Loss limits</legend><div class="grid">
+   <div><label for="daily_loss_stop_inr">Daily loss stop (₹)</label><input id="daily_loss_stop_inr" type="number" step="any" min="0" placeholder="proposal: 500"></div>
+   <div><label for="cumulative_loss_stop_inr">Cumulative pilot loss stop (₹)</label><input id="cumulative_loss_stop_inr" type="number" step="any" min="0" placeholder="proposal: 2500"></div>
+   <div><label for="loss_stop_action">When a loss stop is reached</label><select id="loss_stop_action"><option value="">choose…</option>
+    <option value="BLOCK_ENTRIES">Block new entries only</option><option value="CANCEL_PENDING_ENTRIES">Block entries + cancel pending entries</option>
+    <option value="REQUEST_EXITS">Block, cancel, and request exits of all positions</option></select></div>
+  </div><div class="note"><b>A loss stop is a trigger, not a guarantee.</b> Gaps, slippage, rejected or unfilled exit orders and positions without a current price can take the loss past the threshold.</div></fieldset>
+  <fieldset><legend>Order guards</legend><div class="grid">
+   <div><label for="order_type">Order type (broker-verified only)</label><select id="order_type"></select></div>
+   <div><label for="validity">Validity (broker-verified only)</label><select id="validity"></select></div>
+   <div><label for="max_spread_pct">Max spread (%)</label><input id="max_spread_pct" type="number" step="any" min="0" placeholder="proposal: 0.15"></div>
+   <div><label for="max_slippage_pct">Limit-price collar vs touch (%)</label><input id="max_slippage_pct" type="number" step="any" min="0" placeholder="proposal: 0.3"></div>
+   <div><label for="max_quote_age_s">Max quote age (s)</label><input id="max_quote_age_s" type="number" step="any" min="0" placeholder="proposal: 3"></div>
+  </div><div class="note">Limit prices are validated against each instrument's own tick size from the broker (for example ₹0.01 or ₹0.05) at order time. Market orders are not used.</div></fieldset>
+  <div class="row"><button class="primary" type="submit">Save settings</button><button type="button" id="breload">Discard changes</button></div>
+  <div id="msg"></div>
+ </form>
+
+<form class="card prop" id="pf" autocomplete="off">
+ <h2>PROPOSED CONFIGURATION <span class="tag">PROPOSED · NOT ACTIVE</span> <small id="phash"></small></h2>
+ <div class="note" style="margin-bottom:10px">Saving here writes <code>pilot_proposal.json</code> only. The active settings above, their policy hash and the live authorization are not changed. Activation needs a separate approval outside this form. Active policy hash: <b id="ahash">—</b></div>
+ <fieldset><legend>1 · Capital and sizing</legend><div class="grid">
+  <div><label for="p_allocation_inr">Approved allocation (₹) · owner</label><input id="p_allocation_inr" type="number" step="any" min="0" placeholder="unset (blocks promotion)"></div>
+  <div><label for="p_per_trade_risk_inr">Per-trade risk budget (₹) · owner</label><input id="p_per_trade_risk_inr" type="number" step="any" min="0" placeholder="unset · no default"></div>
+  <div><label for="p_fee_reserve_inr">Fee reserve (₹)</label><input id="p_fee_reserve_inr" type="number" step="any" min="0" placeholder="unset"></div>
+  <div><label for="p_cash_source">Cash source</label><select id="p_cash_source"></select></div>
+  <div><label for="p_cash_max_age_s">Cash balance max age (s)</label><input id="p_cash_max_age_s" type="number" step="1" min="1" value="300"></div>
+ </div><div class="note">Whole shares only. Quantity = the largest whole number that satisfies BOTH cash (price × qty + buy-leg charges ≤ allocation − reserve) and risk (qty × stop distance + slippage + round-trip charges ≤ risk budget). Deployment, per-order, per-symbol, position, entry and loss limits stay in the active settings above.</div></fieldset>
+ <fieldset><legend>2 · Exit behaviour</legend>
+  <div class="kv" id="p_locked_exit"></div>
+  <label for="p_policy">Setup-failure exit (predefined policies only; no expressions)</label><select id="p_policy"></select>
+  <div class="def" id="p_policy_def"></div>
+  <table class="t" id="p_hmap"></table>
+  <div class="note">P/L, R-multiple and stop distance are not inputs: a confirmed failure exits a winner, a flat trade or a loser. Stale or missing data is a <b>data alarm</b> (UNKNOWN), never treated as failed. After a decision: unfilled entry is cancelled → EXIT_PENDING → priced only from a quote traded after the decision; without one the position stays pending and alerts.</div>
+ </fieldset>
+ <fieldset><legend>3 · Re-entry</legend><div class="grid">
+  <div><label for="p_re_mode">Mode</label><select id="p_re_mode"></select></div>
+  <div><label for="p_re_cd">Cooldown (min, 5–120)</label><input id="p_re_cd" type="number" step="1" min="5" max="120" placeholder="e.g. 15"></div>
+  <div><label for="p_re_ep">Max episodes per symbol/day (1–3)</label><input id="p_re_ep" type="number" step="1" min="1" max="3" placeholder="e.g. 2"></div>
+ </div><div class="note">Fresh setup only: a new completed bar with fresh evidence, no pending exit or working order, cash and risk re-checked, a new lifecycle id. Each episode's booked P/L is immutable.</div></fieldset>
+ <fieldset><legend>4 · Fees (estimates; reconcile to contract notes)</legend><div class="grid">
+  <div><label>Tariff</label><div id="p_tariff" class="note" style="margin:0"></div></div>
+  <div><label for="p_bm">Brokerage mode</label><select id="p_bm"><option value="OFFICIAL">Official schedule (primary)</option><option value="CUSTOM">Custom (sensitivity only)</option></select></div>
+  <div><label for="p_cu_pct">Custom brokerage (%)</label><input id="p_cu_pct" type="number" step="any" min="0" placeholder="owner reported 0.06"></div>
+  <div><label for="p_cu_basis">Custom basis</label><select id="p_cu_basis"><option value="">unset (estimate unavailable)</option><option value="PER_SIDE">Per side</option><option value="ROUND_TRIP">Round trip</option></select></div>
+  <div><label for="p_cu_min">Custom minimum (₹, optional)</label><input id="p_cu_min" type="number" step="any" min="0"></div>
+  <div><label for="p_cu_cap">Custom cap (₹, optional)</label><input id="p_cu_cap" type="number" step="any" min="0"></div>
+  <div><label for="p_slip">Slippage allowance (%)</label><input id="p_slip" type="number" step="any" min="0" value="0.05"></div>
+ </div><div class="note" id="p_owner_rep"></div>
+  <div class="grid" style="margin-top:8px"><div><label for="x_price">Example entry price (₹)</label><input id="x_price" type="number" step="any" value="500"></div>
+  <div><label for="x_stop">Example stop (₹)</label><input id="x_stop" type="number" step="any" value="490"></div>
+  <div style="align-self:end"><button type="button" id="bprev">Preview sizing and fees</button></div></div>
+  <div id="p_prev"></div></fieldset>
+ <div class="row"><button class="primary" type="submit">Save proposal (does not activate)</button></div>
+ <div id="pmsg"></div>
+ <div class="note">Promotion blockers:</div><ul class="block" id="pblock"></ul>
+</form>
+</div>
+
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NUM=['total_budget_inr','max_deployed_inr','max_order_notional_inr','max_symbol_notional_inr','daily_loss_stop_inr','cumulative_loss_stop_inr','max_spread_pct','max_slippage_pct','max_quote_age_s'];
+const INT=['max_open_positions','max_entries_per_day'];
+let S=null, dirty=false;
+const fmt=t=>t?new Date(t).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata'})+' IST':'—';
+async function post(url,body){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});return r.json();}
+function fill(s){
+ if(!s)return;
+ for(const k of [...NUM,...INT])$(k).value=s[k]??'';
+ $('stage').value=s.stage??''; $('loss_stop_action').value=s.loss_stop_action??'';
+ $('allowed_symbols').value=(s.allowed_symbols||[]).join(', ');
+ $('order_type').value=s.order_type; $('validity').value=s.validity;
+ document.querySelector('input[name=mode][value="'+(s.mode||'PAPER_SIM')+'"]').checked=true;
+}
+function render(st){
+ S=st; $('t').textContent=fmt(st.now_ist);
+ const c=st.connection; $('state').textContent=c.state; $('state').className='chip s-'+c.state; $('icon').className='icon '+c.state;
+ const ICON={SIMULATOR:'SIM',UPSTOX_SANDBOX:'UP',UPSTOX_LIVE:'UP',AXIS:'AX'};
+ $('icon').textContent=ICON[st.broker]||'?'; $('bname').textContent=st.brokers[st.broker];
+ $('kind').textContent=st.broker==='UPSTOX_LIVE'?'read-only: balances, holdings, orders, trades':st.broker==='UPSTOX_SANDBOX'?'test orders only; no books or fills':st.broker==='SIMULATOR'?'offline, no network':'unavailable';
+ if($('bsel').options.length!==Object.keys(st.brokers).length)$('bsel').innerHTML=Object.entries(st.brokers).map(([k,v])=>'<option value="'+esc(k)+'"'+(k==='AXIS'?' disabled':'')+'>'+esc(v)+'</option>').join('');
+ $('bsel').value=st.broker; $('bsel').disabled=c.state!=='DISCONNECTED';
+ $('exp').textContent=c.expires_ist?fmt(c.expires_ist):'—';
+ $('rec').innerHTML=st.reconcile?(fmt(st.reconcile.at_utc)+' · '+(st.reconcile.clean?'<span class="ok" style="color:var(--ok)">clean</span>':'<span style="color:var(--bad)">'+esc(st.reconcile.issues.join('; '))+'</span>')):'—';
+ $('kill').textContent=st.kill_level; $('connmsg').textContent=c.error?('Last error: '+c.error):'';
+ $('bconn').disabled=c.state==='CONNECTED'; $('bdisc').disabled=c.state==='DISCONNECTED'; $('brec').disabled=c.state!=='CONNECTED';
+ $('locks').innerHTML=Object.entries(st.locked).map(([k,v])=>'<span class="lock">🔒 '+esc(k.replace('_',' '))+': '+esc(v===false?'off':v)+'</span>').join('');
+ if(!$('order_type').options.length){
+  $('order_type').innerHTML=Object.entries(st.order_types).map(([k,v])=>'<option value="'+esc(k)+'" title="'+esc(v)+'">'+esc(k)+'</option>').join('');
+  $('validity').innerHTML=Object.entries(st.validity).map(([k,v])=>'<option value="'+esc(k)+'" title="'+esc(v)+'">'+esc(k)+'</option>').join('');
+ }
+ $('mlive').disabled=st.live_blockers.length>0;
+ $('blockers').innerHTML=st.live_blockers.map(b=>'<li>'+esc(b)+'</li>').join('')||'<li style="color:var(--ok)">none</li>';
+ $('auth').textContent='Authorization file: '+st.authorization.detail+'.';
+ $('hash').textContent=st.policy_hash?'· policy hash '+st.policy_hash:'· not saved yet (no defaults are applied)';
+ if(!dirty){fill(st.settings);}
+ if(st.settings_errors&&st.settings_errors.length&&!dirty)$('msg').innerHTML='<ul class="errs">'+st.settings_errors.map(e=>'<li>'+esc(e)+'</li>').join('')+'</ul>';
+}
+async function load(){try{const st=await (await fetch('/api/pilot/state')).json();render(st);prender(st);}catch(e){$('t').textContent='console not reachable';}}
+function collect(){
+ const o={mode:document.querySelector('input[name=mode]:checked').value,order_type:$('order_type').value,validity:$('validity').value,
+  loss_stop_action:$('loss_stop_action').value||null,stage:$('stage').value?parseInt($('stage').value,10):null,
+  allowed_symbols:$('allowed_symbols').value.split(',').map(x=>x.trim()).filter(Boolean)};
+ for(const k of NUM)o[k]=$(k).value===''?null:Number($(k).value);
+ for(const k of INT)o[k]=$(k).value===''?null:Number($(k).value);   // the server rejects non-whole numbers
+ return o;
+}
+$('f').addEventListener('input',()=>{dirty=true;});
+$('f').addEventListener('submit',async ev=>{ev.preventDefault();
+ const r=await post('/api/pilot/settings',collect());
+ $('msg').innerHTML=r.ok?'<div class="okmsg">Saved and re-validated by the server · policy hash '+esc(r.policy_hash)+'</div>'
+  :'<ul class="errs">'+(r.errors||[r.error]).map(e=>'<li>'+esc(e)+'</li>').join('')+'</ul>';
+ if(r.ok){dirty=false;} load();});
+$('breload').onclick=()=>{dirty=false;$('msg').innerHTML='';fill(S&&S.settings);if(!(S&&S.settings))$('f').reset();};
+$('bsel').onchange=async()=>{const r=await post('/api/pilot/broker',{kind:$('bsel').value});if(!r.ok)$('connmsg').textContent=(r.errors||[]).join('; ');load();};
+$('bconn').onclick=async()=>{$('state').textContent='CONNECTING';await post('/api/pilot/connect');load();};
+$('bdisc').onclick=async()=>{await post('/api/pilot/disconnect');load();};
+$('brec').onclick=async()=>{const r=await post('/api/pilot/reconcile');if(!r.ok)$('connmsg').textContent=(r.errors||[]).join('; ');load();};
+
+let PD=false;
+const pv=id=>$(id).value===''?null:Number($(id).value);
+function pcollect(){const bm=$('p_bm').value,mode=$('p_re_mode').value;
+ const o={capital:{allocation_inr:pv('p_allocation_inr'),per_trade_risk_inr:pv('p_per_trade_risk_inr'),fee_reserve_inr:pv('p_fee_reserve_inr'),
+  cash_source:$('p_cash_source').value,cash_max_age_s:pv('p_cash_max_age_s')},
+  exit:{setup_failure_policy:$('p_policy').value},reentry:{mode},fees:{brokerage_mode:bm,slippage_pct:pv('p_slip')}};
+ if(mode!=='OFF'){o.reentry.cooldown_minutes=pv('p_re_cd');o.reentry.max_episodes_per_symbol_day=pv('p_re_ep');}
+ if(bm==='CUSTOM')o.fees.custom={brokerage_pct:pv('p_cu_pct'),basis:$('p_cu_basis').value||null,min_inr:pv('p_cu_min'),cap_inr:pv('p_cu_cap')};
+ return o;}
+function pdef(cat){const p=cat.policies[$('p_policy').value]||{};
+ $('p_policy_def').textContent=[p.label,'status: '+p.status,p.definition?'definition: '+p.definition:'',p.tradeoff?'trade-off: '+p.tradeoff:'',
+  p.timeframe?'decides on: completed '+p.timeframe+' bar(s) × '+p.persistence_bars+', confirmed by a fresh quote after bar end':'' ,'missing/stale data: UNKNOWN → data alarm, no exit','version: exit_policies_v1 2026-11-12'].filter(Boolean).join('\n');}
+function prender(st){const cat=st.catalog; if(!cat)return;
+ $('ahash').textContent=st.policy_hash||'none saved';
+ $('phash').textContent=st.proposal_hash?'· proposal hash '+st.proposal_hash:'· no proposal saved';
+ if(!$('p_policy').options.length){
+  $('p_policy').innerHTML=Object.entries(cat.policies).map(([k,v])=>'<option value="'+esc(k)+'"'+(v.selectable?'':' disabled')+'>'+esc(k+(k===cat.recommended_policy?' (recommended candidate)':'')+(v.selectable?'':' — reference only'))+'</option>').join('');
+  $('p_cash_source').innerHTML=cat.cash_sources.map(k=>'<option>'+esc(k)+'</option>').join('');
+  $('p_re_mode').innerHTML=cat.reentry_modes.map(k=>'<option>'+esc(k)+'</option>').join('');
+  $('p_policy').value=cat.recommended_policy;
+  $('p_hmap').innerHTML='<tr><th>Entry condition</th><th>Role while holding</th><th>Use</th></tr>'+cat.holding_map.map(h=>'<tr><td title="'+esc(h.config)+'">'+esc(h.condition)+'</td><td><b>'+esc(h.role)+'</b></td><td>'+esc(h.use)+'</td></tr>').join('');
+  const t=cat.tariff; $('p_tariff').innerHTML=esc(t.id)+'<br>source '+esc(t.source)+' · read '+esc(t.read_on)+'<br>'+esc(t.plan);
+  const o=cat.owner_reported_brokerage; $('p_owner_rep').textContent='Owner reported: '+o.brokerage_pct+' % ('+o.status+', basis '+(o.basis||'unset')+'). 0.06 % = 0.0006 of order value, e.g. ₹3 on ₹5,000 per charged side. Not applied to the primary model.';
+  $('p_locked_exit').innerHTML=['emergency_stop','account_loss_controls','session_exits'].map(k=>'<div>🔒 '+esc(k.replace(/_/g,' '))+'</div><div>always on · '+esc('separate from setup failure')+'</div>').join('');
+  pdef(cat); $('p_policy').onchange=()=>pdef(cat);}
+ if(!PD&&st.proposal){const p=st.proposal,c=p.capital;
+  for(const [id,v] of [['p_allocation_inr',c.allocation_inr],['p_per_trade_risk_inr',c.per_trade_risk_inr],['p_fee_reserve_inr',c.fee_reserve_inr],['p_cash_max_age_s',c.cash_max_age_s],['p_slip',p.fees.slippage_pct]])$(id).value=v??'';
+  $('p_cash_source').value=c.cash_source; $('p_policy').value=p.exit.setup_failure_policy; pdef(cat);
+  $('p_re_mode').value=p.reentry.mode; $('p_re_cd').value=p.reentry.cooldown_minutes??''; $('p_re_ep').value=p.reentry.max_episodes_per_symbol_day??'';
+  $('p_bm').value=p.fees.brokerage_mode; const cu=p.fees.custom||{}; $('p_cu_pct').value=cu.brokerage_pct??''; $('p_cu_basis').value=cu.basis||''; $('p_cu_min').value=cu.min_inr??''; $('p_cu_cap').value=cu.cap_inr??'';}
+ $('pblock').innerHTML=(st.proposal_blockers||[]).map(b=>'<li>'+esc(b)+'</li>').join('')||'<li class="mute">save a proposal to list blockers</li>';
+ if(st.proposal_errors&&st.proposal_errors.length&&!PD)$('pmsg').innerHTML='<ul class="errs">'+st.proposal_errors.map(e=>'<li>'+esc(e)+'</li>').join('')+'</ul>';}
+const ITEMS=['brokerage','stt','exchange_txn','sebi','stamp','dp','gst','total','total_pct_of_buy'];
+$('bprev').onclick=async()=>{const r=await post('/api/pilot/proposal/preview',{proposal:pcollect(),price:pv('x_price'),stop:pv('x_stop')});
+ if(!r.ok){$('p_prev').innerHTML='<ul class="errs">'+r.errors.map(e=>'<li>'+esc(e)+'</li>').join('')+'</ul>';return;}
+ const P=r.preview, cols=Object.keys(P).filter(k=>typeof P[k]==='object');
+ const row=(lbl,f)=>'<tr><th>'+lbl+'</th>'+cols.map(k=>'<td>'+esc(f(P[k]))+'</td>').join('')+'</tr>';
+ $('p_prev').innerHTML='<table class="t"><tr><th>Estimate · cash for trade ₹'+esc(P.cash_for_trade)+'</th>'+cols.map(k=>'<th>'+esc(k.replace(/_/g,' '))+'</th>').join('')+'</tr>'+
+  row('quantity',x=>x.qty)+row('binding limit',x=>x.binding)+ITEMS.map(i=>row(i==='total_pct_of_buy'?'total % of buy':i+' (₹)',x=>x.fees?x.fees[i]:'—')).join('')+'</table><div class="note">Estimates at the example stop as exit price. Not a contract note. Same-day DELIVERY treatment unverified, so both products are shown.</div>';};
+$('pf').addEventListener('input',()=>{PD=true;});
+$('pf').addEventListener('submit',async ev=>{ev.preventDefault();const r=await post('/api/pilot/proposal',pcollect());
+ $('pmsg').innerHTML=r.ok?'<div class="okmsg">Proposal saved · NOT active · proposal hash '+esc(r.proposal_hash)+'</div>':'<ul class="errs">'+r.errors.map(e=>'<li>'+esc(e)+'</li>').join('')+'</ul>';
+ if(r.ok)PD=false; load();});
+load(); setInterval(load,5000);
+</script>
+</body></html>

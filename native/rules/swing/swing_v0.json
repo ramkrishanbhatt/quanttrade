@@ -1,0 +1,129 @@
+{
+  "ruleset_id": "swing_v0",
+  "role": "RESEARCH",
+  "version": "swing-v0.1.0-2026-11-03",
+  "description": "Daily-timeframe techno-momentum swing research ruleset. PAPER / BACKTEST ONLY. Not loaded by the intraday app (lives outside rules/challengers). Parameters are stated a priori from the owner's spec, not fitted. UNVALIDATED: no profitability claim.",
+  "timeframe": "1d (completed daily bars only; signal at close of day t, order for the open of day t+1)",
+  "universe": {
+    "source": "data/universe_current.json members (index membership as of today: survivorship bias disclosed)",
+    "min_history_bars": 260,
+    "min_price_inr": 20,
+    "adv_window": 20,
+    "min_median_turnover_inr": 100000000,
+    "min_turnover_day_inr": 30000000,
+    "min_days_above_day_turnover": 18,
+    "corporate_action_gap_abs": 0.25,
+    "corporate_action_lookback_bars": 260
+  },
+  "relative_strength": {
+    "method": "IBD-style weighted rate of change: 0.4*ROC63 + 0.2*ROC126 + 0.2*ROC189 + 0.2*ROC252, ranked as a percentile across the eligible universe that day",
+    "weights": {
+      "63": 0.4,
+      "126": 0.2,
+      "189": 0.2,
+      "252": 0.2
+    },
+    "min_percentile": 75,
+    "benchmark_note": "Ranking against the universe gives the same order as ranking each stock's return minus a benchmark's return, so a top-quartile rank is benchmark-independent. An absolute 'beats NIFTY 50' check needs index candles (NSE_INDEX|Nifty 50), not in the cache: optional, disabled."
+  },
+  "trend": {
+    "condition": "close > EMA20 > EMA50 and EMA50 rising (EMA50 today > EMA50 10 bars ago)",
+    "ema_fast": 20,
+    "ema_slow": 50,
+    "slow_rising_lookback": 10
+  },
+  "setups": {
+    "breakout": {
+      "enabled": true,
+      "base_bars": 15,
+      "max_base_depth_pct": 12.0,
+      "volume_multiple": 1.5,
+      "volume_sma": 20,
+      "close_in_top_fraction_of_range": 0.3,
+      "max_close_above_base_atr": 1.5,
+      "flag_pole_lookback_bars": 10,
+      "flag_pole_min_gain_pct": 15.0,
+      "labels": "FLAG when the base follows a pole >= flag_pole_min_gain_pct in the prior flag_pole_lookback_bars, else RANGE BREAKOUT"
+    },
+    "pullback": {
+      "enabled": true,
+      "touch_ma": "EMA20",
+      "touch_tolerance_pct": 1.0,
+      "touch_window_bars": 3,
+      "max_depth_from_20d_high_pct": 10.0,
+      "contracting_volume_bars": 3,
+      "contracting_volume_max_ratio": 0.8,
+      "trigger": "close above previous day's high, green candle, close above EMA20"
+    }
+  },
+  "risk": {
+    "stop_structure": "breakout: low of the breakout candle; pullback: lowest low of the last 5 bars; minus 0.1 ATR buffer",
+    "swing_low_bars": 5,
+    "stop_buffer_atr": 0.1,
+    "atr_period": 14,
+    "min_stop_atr": 1.0,
+    "min_stop_note": "stop is never closer than 1.0 ATR to entry (a structure stop inside daily noise is widened to 1 ATR)",
+    "max_stop_atr": 2.5,
+    "max_stop_pct": 8.0,
+    "max_gap_up_entry_pct": 3.0,
+    "risk_per_trade_pct": 1.0,
+    "max_position_pct_of_equity": 20.0,
+    "max_qty_pct_of_adv": 1.0,
+    "max_open_positions": 5,
+    "max_new_entries_per_day": 3,
+    "rank_when_oversubscribed": "relative-strength percentile, highest first",
+    "cooldown_bars_after_exit": 5,
+    "starting_equity_inr": 1000000,
+    "min_fill_fraction_of_planned_risk": 0.5,
+    "sizing_note": "1% risk with a 20% notional cap allows about 5 full positions on 100% capital (no leverage); an entry that cash can fund at less than half its planned risk is skipped (fixed charges would dominate)"
+  },
+  "exits": {
+    "evaluation": "daily bar; stop and trail levels set at a close apply from the next bar; if a bar touches both stop and target, the stop is assumed first (conservative)",
+    "gap_policy": "open beyond the stop fills at the open (worse than the stop)",
+    "stop_slippage_pct": 0.1,
+    "breakeven_after_r": 1.0,
+    "trail_after_r": 1.0,
+    "trail_method": "chandelier: highest close since entry - 2.0 ATR, never loosened",
+    "trail_atr_multiple": 2.0,
+    "time_stop_bars": 20,
+    "target_modes": {
+      "T2R": {
+        "targets": [
+          [
+            2.0,
+            1.0
+          ]
+        ]
+      },
+      "T3R": {
+        "targets": [
+          [
+            3.0,
+            1.0
+          ]
+        ]
+      },
+      "HALF2R_TRAIL": {
+        "targets": [
+          [
+            2.0,
+            0.5
+          ]
+        ]
+      }
+    },
+    "default_target_mode": "HALF2R_TRAIL"
+  },
+  "costs": {
+    "status": "ASSUMPTION - indicative Indian delivery-equity charges, not verified for 2026 or for a specific broker",
+    "brokerage_per_order_inr": 20.0,
+    "stt_pct_each_side": 0.1,
+    "exchange_txn_pct": 0.00297,
+    "sebi_pct": 0.0001,
+    "stamp_buy_pct": 0.015,
+    "gst_pct": 18.0,
+    "dp_charge_per_sell_inr": 20.0,
+    "slippage_pct_each_side": 0.1
+  },
+  "governance": "Research only. No broker orders. Promotion to any live or paper ledger needs owner approval after out-of-sample evidence; this file is never auto-loaded by the intraday app."
+}

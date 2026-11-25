@@ -1,0 +1,41 @@
+{
+ "status": "PROPOSED - NOT ACTIVATED",
+ "parent_config": "native_v1@f00e3ab75c00c6ab",
+ "date": "2026-10-27",
+ "author": "Claude independent review",
+ "freeze": "Rules freeze through 2026-11-01 23:59 IST: nothing here is loaded (rules/proposals/ is never read by the app). Activation = a separately approved challenger file with its own hash and ledger.",
+ "evaluation": {
+  "entries": "B and C compare on IDENTICAL baseline entries (same ruleset hash, same entry_time/price); re-entries reported separately",
+  "metrics": [
+   "gross and modeled-net notional-weighted %",
+   "equal-notional mean %",
+   "payoff ratio",
+   "turnover",
+   "max drawdown (realised path)",
+   "top-1/top-5 notional share and P/L ex-worst",
+   "median MFE giveback",
+   "session-clustered SE (session = unit)"
+  ],
+  "tool": "tools/research/session_diagnostics.py",
+  "out_of_sample": "freeze evaluation code and parameters before the first held-out session; held-out sessions are never used for tuning",
+  "promotion": "none from one day; review gate >= 10 comparable sessions, walk-forward >= 18"
+ },
+ "exposure": "Baseline quantity stays fallback_100 unless the user decides an exposure policy explicitly. Fixed 100 shares made BOSCHLTD 27% of 27 Oct Main notional (Rs 45.3 lakh) and its -0.89% stop = -Rs 40,248, more than the whole day's -Rs 11,691. No return to the old 1%-capital dependency is proposed.",
+ "id": "EXP-B-exit",
+ "title": "Exit-only: volatility-aware slower trail on identical Main entries, no partial exits",
+ "change": {
+  "trail": "chandelier on COMPLETED 15m bars: long stop = max(prior stop, highest m15 close since entry - 2.0 x m15_atr14); short symmetric; monotonic; evaluated only on bars starting after the last stop change",
+  "reversal": "exit on a completed 15m close back through m15_session_vwap (not standing tbq/tsq share)",
+  "initial_stop_targets_time_exit": "unchanged from Main"
+ },
+ "schema": "REQUIRES CHANGE: risk has no trail_policy section; engine trail is fixed. Needs an approved challenger runner (like rules/challengers/tr60_*) that reuses Main's entry stream.",
+ "failure_mode": "Wider trail gives back more on spike-and-fade names; time-exit survivors are a biased sample - do not infer 'no stop' is better from them.",
+ "tests_required": [
+  "long/short symmetry",
+  "ATR from completed bars only (no forming-bar lookahead)",
+  "missing bars -> UNKNOWN, no exit inferred",
+  "monotonic trail",
+  "stale quote -> EXIT PENDING QUOTE",
+  "restart idempotency"
+ ]
+}

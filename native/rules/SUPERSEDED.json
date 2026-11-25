@@ -1,0 +1,4 @@
+{
+ "6f0257fcec25720c": "tr60_exit_v2 2.0.0: exits could be priced with a pre-signal trade; use tr60_exit_v2_1 (d0b3c3fd980d9973)",
+ "1ff9af18d85fea85": "tr60_exit_reentry_v2 2.0.0: same defect; use tr60_exit_reentry_v2_1 (7e6af84e3a8f9872)"
+}

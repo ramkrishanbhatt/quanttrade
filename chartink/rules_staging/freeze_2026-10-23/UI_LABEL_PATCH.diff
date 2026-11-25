@@ -1,0 +1,20 @@
+--- dashboard_v4.js	2026-10-16 12:35:27
++++ dashboard_v4.js	2026-10-22 12:14:46
+@@ -14,7 +14,7 @@
+ function radarMicro(c){
+   const ltp=num(c.ltp),chg=num(c.percent_change??c.technical?.['% change']??c.technical?.percent_change),disc=istClock(c.first_discovery);
+   const chgHtml=chg===null?'—':`<span style="color:var(${chg>=0?'--up':'--down'})">${chg>=0?'+':''}${chg.toFixed(2)}%</span>`;
+-  return `<span class="opp-micro" style="display:block;font-size:10px;color:#8593B0;margin-top:2px">LTP ${ltp===null?'—':esc(money(ltp))} · Disc ${esc(disc||'—')} · ${chgHtml}</span>`;
++  return `<span class="opp-micro" style="display:block;font-size:10px;color:#8593B0;margin-top:2px">LTP ${ltp===null?'—':esc(money(ltp))} · Disc ${esc(disc||'—')} · <span title="Stock's change vs previous close (price direction), NOT this call's P/L. For a SHORT a falling stock is a gain.">Stock day ${chgHtml}</span></span>`;
+ }
+ let simulationRecords=[],simulationSummaries=[],positionSelectionId=null,summaryTab='main',lastSession=null;
+ let serverPositions=[];
+@@ -74,7 +74,7 @@
+  $('lab-common').innerHTML+=groups.map(g=>`<p><strong>${esc(g.name)}</strong> · ${g.weight} points · ${g.required?'Required':'Booster'}<br>${esc(phrase(g.logic))}</p>`).join('');
+  $('mtf-table').innerHTML=[['Daily','ema 20'],['15m','15m supertrend(7,3)'],['5m','5m close']].map(([tf,k])=>`<div class="mtf-cell">${tf}</div><div class="mtf-cell">${esc(value(row,k)??'Unavailable')}</div><div class="mtf-cell">${meaningHTML(TradingMeaning.remark(k,value(row,k),row))}</div><div class="mtf-cell">Snapshot · completion unverified</div>`).join('');
+ }
+-function renderSessionChange(row,c){const n=num(value(row,'% change')??c?.percent_change);$('card-session-change').innerHTML='Session '+meaningHTML({text:pct(n),tone:n===null?'neutral':n>=0?'up':'down'});$('card-session-change').title='Change from prior close, not since-call return';}
++function renderSessionChange(row,c){const n=num(value(row,'% change')??c?.percent_change);$('card-session-change').innerHTML='Stock day '+meaningHTML({text:pct(n),tone:n===null?'neutral':n>=0?'up':'down'});$('card-session-change').title='Stock change from prior close (price direction), NOT since-call P/L. For a SHORT a falling stock is a gain.';}
+ function renderCard(){const c=selected;$('market-quantity').textContent='Daily average trade quantity: no captured value loaded';
+   $('trade-button').disabled=!c;$('trade-button').textContent=c?.side==='short'?'Sell Short':'Active Buy Long';$('execution-opposite').textContent=c?.side==='short'?'Active Buy Long':'Sell Short';$('execution-opposite').className='exec-btn '+(c?.side==='short'?'buy':'sell');$('execution-limit').textContent=money(c?.entry_ltp??c?.ltp);$('execution-stop').textContent=money(c?.trailing_stop??c?.initial_stop);$('execution-target').textContent=money(c?.target1??c?.t1??c?.targets?.[0]);$('trade-button').className='exec-btn '+(c?.side==='short'?'sell':'buy');
+   {const pr=paperFor(c);$('trade-button').title='';if(pr){$('execution-limit').textContent=money(pr.entry_price);$('execution-stop').textContent=money(pr.trailing_stop);$('execution-target').textContent=money(pr.target1);$('trade-button').disabled=true;$('trade-message').textContent=pr.return_frozen?'Paper position exited · '+(pr.exit_reason||'EXIT')+' · booked '+pct(pr.return_pct??pr.booked_pct):'Paper position recorded · quantity frozen at entry';$('trade-message').title=(pr.quantity??'—')+' shares · '+(pr.quantity_basis||'')+' · entry '+money(pr.entry_price)+' at '+time(pr.entry_time);}

@@ -1,0 +1,12 @@
+{
+  "version": "sources-2026-10-27.1",
+  "note": "Read-only evidence sources for EOD, Pattern Learning and research. Archives are history: never written, never copied into the live DB, never treated as active.",
+  "sources": [
+    {"id": "archive-2026-10-27", "role": "archive", "path": "archive/evidence_learning_archive_2026-10-27.sqlite3",
+     "sha256": "121c02ed87bfe2fb6f1b43a8cd6e6557c449f3cbde1ff5f5406d9910592315db",
+     "manifest": "archive/evidence_learning_archive_2026-10-27.sqlite3.manifest.json",
+     "historical_source_sha256": "1f66115b1ac0f48b57e790b7f7f62f76878d1e42575a77c349a2b56fc1c9111e",
+     "historical_source_note": "SHA-256 of the original 59 GB quanttrade_evidence.sqlite3 at archive time. That file was deleted (Trash emptied 2026-10-27); this value cannot be re-verified."},
+    {"id": "live", "role": "live", "path": "quanttrade_evidence.sqlite3"}
+  ]
+}

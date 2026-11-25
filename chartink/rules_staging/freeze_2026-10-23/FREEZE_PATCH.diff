@@ -1,0 +1,92 @@
+--- alert_first_strategy.py	2026-10-21 18:40:39
++++ alert_first_strategy.py	2026-10-22 11:55:31
+@@ -118,6 +118,8 @@
+     for end,families in sorted(by.items()):
+         primary=families&(bull if side=='long' else bear)
+         supported=side=='short' and policy['allow_top_loser_support_path'] and bool(primary) and 'TOP LOSER DETECTOR' in families
++        required=(policy.get('required_any_primary') or {}).get(side)
++        if required and not (primary&set(required)):continue  # staged v20.3 shadows only: e.g. original technical IB must be present
+         if len(credits(primary,policy))>=2 or supported:
+             conflict=bool(families&bear) if side=='long' else len(families&bull)>=2
+             valid.append(dict(bucket=end,families=sorted(families),primary=sorted(primary),primary_count=len(primary),support_path=supported and len(primary)<2,conflict=conflict))
+@@ -231,6 +233,10 @@
+     alert_read=latest_alert_read(db,observed) if 'capture_metadata_json' in {r[1] for r in db.execute('PRAGMA table_info(browser_snapshots)')} else None
+     calls={(s,y):json.loads(p) for s,y,p in db.execute('SELECT side,symbol,payload FROM architecture_calls WHERE session=? AND hash=?',(day,digest))}
+     diagnostics=[];watch=[]
++    bridge=None
++    if config.get('price_bridge'):   # C0/C1/C2 only (freeze 2026-10-22): Upstox execution-price service for OPEN/pending calls
++        import paper_bridge
++        bridge=paper_bridge.fetch([y for (s,y),cc in calls.items() if not cc.get('return_frozen')])
+     for side in ('long','short'):
+         symbols=set(events)|{y for s,y in calls if s==side}
+         for symbol in sorted(symbols):
+@@ -244,6 +250,12 @@
+             key=(side,symbol)
+             if key in calls:
+                 old=calls[key]
++                bridged=None
++                if bridge is not None and q is None and not old.get('return_frozen'):
++                    import paper_bridge
++                    bq,bridged=paper_bridge.eligible_price(bridge.get(symbol),observed,bridge.get('__fetched_utc',observed),config['price_bridge'].get('max_trade_age_s',60))
++                    if bq is not None:q=bq
++                    else:bridged=None
+                 c,handled=exit_alert_step(old,q,observed,events.get(symbol,[])) if old.get('exit_alert') else (old,False)
+                 if not handled:
+                     c=advance(old,q,observed,row,families,config['architecture'])
+@@ -252,6 +264,16 @@
+                     c['current_assessment']=evaluate(row,buckets[-1],side,config,observed,families)
+                     if not c.get('return_frozen') and not c['current_assessment'].get('confirmed_core',c['current_assessment'].get('confirmed')):
+                         c['lifecycle_status']='WATCH — CURRENT CONFIRMATION WEAKENED'
++                if bridge is not None:
++                    c['price_source']='UPSTOX_BRIDGE' if bridged else ('CHARTINK_ROW' if rows else 'NONE')
++                    if bridged:c['bridge_quote']=bridged
++                    if config.get('book_exit') and not c.get('return_frozen') and not c.get('exit_alert') and 'PENDING' not in str(c.get('lifecycle_status')) and c.get('entry_time'):
++                        import paper_bridge
++                        share,rec=paper_bridge.book_signal(bridge.get(symbol),side,bridge.get('__fetched_utc',observed),c['entry_time'],config['book_exit']['opposing_share_gt'],config['book_exit']['max_book_age_s'])
++                        if share is not None:c['last_book_opposing_share']=round(share,4)
++                        if rec:  # decision now; priced by exit_alert_step on the NEXT evaluation with a later price (causal)
++                            c.update(exit_alert=rec,book_reversal_signal=rec,lifecycle_status='EXIT PENDING QUOTE — '+rec['family'],exit_pending_since=rec['processed_at'],
++                                     exit_pending_reason='Book reversal decided at '+rec['processed_at']+'; booked at the next eligible observation')
+                 calls[key]=c
+                 db.execute('UPDATE architecture_calls SET payload=? WHERE session=? AND hash=? AND side=? AND symbol=?',(json.dumps(c),day,digest,side,symbol))
+                 if c!=old:db.execute('INSERT OR IGNORE INTO architecture_events VALUES(?,?,?,?,?,?,?)',(day,digest,side,symbol,observed,'EXIT' if c.get('return_frozen') and not old.get('return_frozen') else 'OBSERVE',json.dumps(c)))
+--- architecture_strategy.py	2026-10-16 01:56:41
++++ architecture_strategy.py	2026-10-22 11:55:31
+@@ -157,6 +157,7 @@
+     bar_stop_hit=bool(stop_wick) and ((stop_wick['low']<=stop) if sign==1 else (stop_wick['high']>=stop))
+     hit=ltp_stop_hit or bar_stop_hit
+     t2_hit=policy.get('wick_exits') and (reached(t2,q) or (bool(wick) and reached(t2,wick['high'] if sign==1 else wick['low'])))
++    if policy.get('liquidate_at_t2') is False:t2_hit=False  # C1 trend exit (freeze 2026-10-22): T1/T2 are milestones only
+     warning=bool(set(families)&set(c.get('exit_families',[])))
+     if hit or t2_hit or warning or deadline:
+         status=None;price=q;basis='OBSERVED EXIT SIGNAL — NOT A FILL'
+@@ -183,6 +184,17 @@
+     candidates=[stop]
+     # Reference uses the same explicit VWAP/ATR horizon as the initial model.
+     vwap=number(row.get(policy['vwap_field']));atr=number(row.get(policy['atr_field']))
++    if policy.get('trend_trail'):
++        # C1 (freeze 2026-10-22): monotonic 1.0 x 15m ATR trail after 09:30, parent multiple before; 4-dp comparison
++        from paper_bridge import trend_trail
++        hhmm=datetime.fromisoformat(observed).astimezone(IST).strftime('%H:%M')
++        new=trend_trail(stop,q,vwap,atr,sign,hhmm,policy)
++        if c.get('profit_protection_reached') and sign*(q-c['entry_ltp'])>0 and sign*(round(c['entry_ltp'],4)-new)>0:new=round(c['entry_ltp'],4)
++        if sign*(new-round(stop,4))>0:
++            c['trailing_stop']=new
++            c['trailing_history'].append(dict(observed_at_utc=observed,trail_stop=new))
++        c.update(gain_since_entry_pct=gain,lifecycle_status='TRAIL SL' if c.get('profit_protection_reached') else 'ACTIVE',return_basis='LAST OBSERVED QUOTE')
++        return c
+     if vwap is not None and atr is not None and atr>0:
+         proposed=vwap-sign*atr*(policy['zone_atr_multiple']+policy['stop_atr_multiple'])
+         if proposed>0 and sign*(q-proposed)>0:candidates.append(proposed)
+--- quanttrade_engine.py	2026-10-21 18:40:39
++++ quanttrade_engine.py	2026-10-22 11:55:31
+@@ -748,7 +748,8 @@
+         if RULES.get('strategy_engine')=='alert_first_v19':
+             from alert_first_strategy import run as alert_run
+             calls,diagnostics,digest,watchlist=alert_run(db,widgets,observed_at,bucket,RULES)
+-            for shadow_path in (ROOT/'rules_shadow.json',ROOT/'rules_shadow_v20_2.json'):
++            # v20.1 always; further paper shadows only when the owner places an approved file in rules_active_shadows/
++            for shadow_path in (ROOT/'rules_shadow.json',*sorted((ROOT/'rules_active_shadows').glob('*.json'))):
+                 if not shadow_path.exists():continue  # parallel paper ledgers (own config hash); never break the main engine
+                 try:
+                     shadow=json.loads(shadow_path.read_text())

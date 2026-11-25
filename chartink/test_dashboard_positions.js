@@ -1,0 +1,17 @@
+const assert=require('node:assert/strict'),m=require('./dashboard_positions.js');
+const call={session_date:'2026-10-14',rules_version:'v1',side:'short',symbol:'TEST',ltp:100,entry_ltp:99,key:'test',trailing_stop:102};
+const p=m.create(call,10,'2026-10-14T04:00:00Z');
+assert.equal(m.profit({...p,ltp:98}),20);
+assert.throws(()=>m.create(call,1.5));
+assert.equal(m.number(null),null);assert.equal(m.number('-₹1,200.00'),-1200);
+const rows=[{id:'a',symbol:'A',overall_pnl:5,traded_at:'2026-10-14'},{id:'b',symbol:'B',overall_pnl:10,traded_at:'2026-10-13'},{id:'c',symbol:'C',overall_pnl:null}];
+assert.deepEqual(m.order(rows).map(x=>x.id),['b','a','c']);
+assert.deepEqual(m.order(rows,'profit-asc').map(x=>x.id),['a','b','c']);
+assert.deepEqual(m.order(rows,'date-desc').map(x=>x.id),['a','b','c']);
+assert.deepEqual(m.order(rows,'date-asc').map(x=>x.id),['b','a','c']);
+assert.equal(m.order(rows,'profit-desc','a')[0].id,'a');
+const exited=m.mark(p,{ltp:98,return_frozen:true,exit_signal_time:'2026-10-14T04:05:00Z',exit_signal_ltp:98},true);
+assert.equal(m.profit(exited),20);
+assert.equal(m.profit(m.mark(exited,{ltp:95,return_frozen:true,exit_signal_time:'2026-10-14T04:05:00Z',exit_signal_ltp:98},true)),20);
+assert.equal(m.mark(p,{return_frozen:true,exit_signal_time:'2026-10-13T04:00:00Z',exit_signal_ltp:98},true).exit_price,undefined);
+console.log('Position tests passed: long/short P/L, sort directions, promotion, quantity validation and exit lock.');

@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QuantTrade Next · Pattern Learning</title>
+<style>
+:root{--bg:#0b0f17;--panel:#141a26;--line:#1e2a3e;--text:#dfe6f3;--mute:#8593b0;--warn:#f5c46b}
+body{margin:0;padding:16px;background:var(--bg);color:var(--text);font:13px system-ui,-apple-system,sans-serif}
+h1{font-size:16px;margin:0} h2{font-size:13px;margin:18px 0 6px;color:var(--mute)} a{color:#00c8bc}
+table{border-collapse:collapse;width:100%;background:var(--panel)} td,th{border:1px solid var(--line);padding:5px 7px;text-align:left}
+th{color:var(--mute);font-weight:600} .warn{color:var(--warn)} .wrap{overflow-x:auto}
+</style></head><body>
+<h1>Pattern Learning · across sessions</h1>
+<p class="warn">Exact family combinations × entry half-hour, per config hash only. Below 30 samples nothing is a pattern. WIN/LOSS/FLAT use a ±0.25% booked band (exact signs: +/−/0 column). Fixture/replay data is excluded. This page never changes rules. <a href="/">desk</a></p>
+<div id="out">Loading…</div>
+<script>
+const e=v=>String(v??'—').replace(/[<>&]/g,'');
+fetch('/output/continuous_patterns.json').then(r=>r.json()).then(d=>{
+ const cfgs=Object.entries(d.by_config||{});
+ document.getElementById('out').innerHTML=cfgs.length?cfgs.map(([k,v])=>`<h2>${e(k)} · ${v.sessions.length} session(s) · ${e(Object.entries(v.session_states||{}).map(([d,st])=>d+' '+st).join(' · '))}</h2><div class="wrap"><table><tr><th>Side</th><th>Families</th><th>Entry half-hour</th><th>n</th><th>Win</th><th>Loss</th><th>Flat</th><th>Unresolved</th><th>Booked +/−/0</th><th>Sessions</th><th>Conclusion</th></tr>${v.groups.map(g=>`<tr><td>${e(g.side)}</td><td>${e(g.families)}</td><td>${e(g.entry_half_hour)}</td><td>${g.n}</td><td>${g.WIN}</td><td>${g.LOSS}</td><td>${g.FLAT}</td><td>${g.UNRESOLVED}</td><td>${g.booked_positive??'—'}/${g.booked_negative??'—'}/${g.booked_zero??'—'}</td><td>${g.sessions}</td><td>${e(g.conclusion)}</td></tr>`).join('')||'<tr><td colspan="11">No positions yet.</td></tr>'}</table></div>`).join(''):'<p>No live sessions stored yet. Observations are saved automatically by the end-of-session report.</p>';
+}).catch(x=>document.getElementById('out').textContent='Unavailable: '+x.message);
+</script></body></html>

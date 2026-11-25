@@ -1,0 +1,18 @@
+const assert=require('assert');const G=require('../web/gems_radar.js');
+const accounts=['intraday_long','delivery_long','intraday_short'].map(arm=>({id:arm,arm,method:'score',config_hash:'hash-test',open:0,open_notional:0,reserved:0,booked_net:0,unrealised_net_estimate:0,net_estimate:0}));
+const v={connected:true,paper_only:true,version:'CORE_PAPER_V1',accounts,engine:{},active:[],protection:[],history:[],fresh:{long:[],short:[]},unknown:[]};
+const ledger=G.ledger(v,'2026-11-17');const html=G.summaryHtml(ledger.summary);
+assert(html.includes('PAPER EXPERIMENT'));assert(html.includes('Multi-day LONG'));assert(html.includes('Same-day SHORT'));assert(!html.includes('not built yet'));assert(html.includes('Do not add'));
+accounts[0].net_estimate=null;assert(G.summaryHtml(G.ledger(v,'d').summary).includes('UNKNOWN'));
+v.engine.error='<script>bad</script>';const bad=G.summaryHtml(G.ledger(v,'d').summary);assert(!bad.includes('<script>'));assert(bad.includes('&lt;script&gt;'));
+console.log('Core paper UI: account isolation, actual state, unknown valuation and escaping pass');
+const last={...v,active:[{lifecycle_id:'held',symbol:'X',state:'ACTIVE',pl:25,warnings:[]}],history:[{state:'EXITED',pl:10}],fresh:{long:[{symbol:'NEW'}],short:[]}};
+const failed=G.unavailable(last,'timeout');assert.equal(last.active.length,1);assert.equal(failed.fresh.long.length,0);assert.equal(failed.protection[0].state,'DEGRADED');assert.equal(failed.history[0].pl,10);assert.equal(failed.accounts[0].net_estimate,null);
+const imp=G.summaryHtml(G.ledger({...v,engine:{exits_impaired:true,exits_status:'IMPAIRED: 1 record'}},'d').summary);assert(imp.includes('Core exits impaired'));
+const mix={...v,active:[{lifecycle_id:'old',symbol:'X',state:'ACTIVE',config_hash:'old',warnings:[]},{lifecycle_id:'new',symbol:'Y',state:'ACTIVE',config_hash:'new',warnings:[]}]};
+const m=G.ledger(mix,'d');assert.equal(m.summary.config_hash,null);assert.deepEqual(m.records.map(r=>r.ruleset_hash),['old','new']);
+const fs=require('fs'),vm=require('vm');const src=fs.readFileSync(require('path').join(__dirname,'../web/dashboard_v4.js'),'utf8');
+const fn=src.match(/function paperFor\(c\)\{[^\n]+\}/)[0];
+const ctx={simulationRecords:[{id:'gem:position-one',symbol:'X',side:'long',session_date:'d',rules_version:'v'}]};vm.createContext(ctx);vm.runInContext(fn,ctx);
+assert.equal(ctx.paperFor({gem:{},key:'gem:unfilled-candidate',symbol:'X',side:'long',session_date:'d',rules_version:'v'}),null);
+assert.equal(ctx.paperFor({gem:{},key:'gem:position-one'}).id,'gem:position-one');

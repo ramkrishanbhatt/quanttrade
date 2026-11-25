@@ -1,0 +1,44 @@
+{
+  "id": "NATIVE_EXIT_LAB_V1",
+  "status": "PAPER / SHADOW REPLAY / UNVALIDATED - research only, never an order, never changes the engine or ledger",
+  "spec": "docs/research/2026-11-22/SHADOW_EXIT_SPRINT_V1_CLAUDE_REVIEW.md + docs/research/2026-11-22/EXIT_SPRINT_V1_RFC.md",
+  "parent_ruleset": "native_v1_0_1_sym",
+  "entries": "FROZEN = the parent's recorded paper entries (symbol, side, time, price, initial stop)",
+  "time_exit_ist": "15:20",
+  "reentry": {"max_reentries": 0},
+  "flow_fields_used": false,
+  "cas_in_scope": false,
+  "costs_pct": {"intraday": 0.16, "delivery": 0.59, "source": "fees.py UPSTOX_STANDARD_2026-11-12 estimate, account unverified"},
+  "two_strike": {
+    "structure_group": "STRUCTURE",
+    "ongoing_groups": ["MOMENTUM", "RANGE_LOCATION", "TREND"],
+    "min_ongoing_pass": 2,
+    "strikes": 2,
+    "fail": "STRUCTURE FAIL, or PASS + NOT AVAILABLE of the ongoing groups < min_ongoing_pass",
+    "unknown": "STRUCTURE NOT AVAILABLE, or PASS < min while PASS + NOT AVAILABLE >= min, or no evaluation: counter frozen",
+    "reset": "a fully passing boundary sets the counter to 0",
+    "alias_rule": "a failure whose failing-group evidence fingerprint equals the last counted strike is not a new strike (one 15m value cannot strike twice)",
+    "evaluator": "qtn.features.build_snapshot + the parent's confirmation groups (qtn.rules.evaluate), completed bars only",
+    "d_vwap_source": "APPROXIMATION: exchange ATP is not stored; replay uses the 1m session HLC3 x V VWAP"
+  },
+  "delayed_trail": {"activate_r": 1.0, "update_minutes": 15, "atr_field": "m15_atr14", "atr_mult": 1.5, "cost_floor_pct": 0.16},
+  "arms": {
+    "C0": {"label": "CONTROL", "variant": {}, "desc": "parent exit exactly: Stop0, VWAP-ATR trail + 1% breakeven, T2 3.4R, RISK-OFF family, 15:20"},
+    "E1": {"label": "ONE_CHANGE", "variant": {"no_trail": true}, "desc": "no trail: Stop0 + T2 + RISK-OFF + 15:20"},
+    "E2": {"label": "ONE_CHANGE", "variant": {"delayed_trail": true}, "desc": "delayed trail from 1.0R (15m updates, floor P(1+0.16%)); RISK-OFF kept"},
+    "E3": {"label": "ONE_CHANGE", "variant": {"no_exit_family": true, "two_strike": true}, "desc": "two-strike degradation exit replaces RISK-OFF; parent trail kept"},
+    "E4": {"label": "COMBINED", "variant": {"delayed_trail": true, "no_exit_family": true, "two_strike": true}, "desc": "E2 + E3"},
+    "W1": {"label": "IN_SAMPLE_RESEARCH", "variant": {}, "entry_window_ist": ["11:00", "13:59"], "desc": "C0 exits; only entries 11:00-13:59 (hypothesis found in this same ledger)"}
+  },
+  "carry": {
+    "id": "CORE_CARRY_DAILY_V1",
+    "core_v1_1": "untouched; this is a replay of a NEW namespace on the same Core delivery_long diamonds",
+    "source_arm": "delivery_long",
+    "decision_ist": "14:55",
+    "evidence": "PROVISIONAL (today's LTP vs the previous completed daily bar's SMA10 / ST(10,3))",
+    "carry_if": "daily status BULL (previous completed day) AND LTP > SMA10_d AND LTP > ST_d(10,3) AND LTP > protective stop",
+    "else": "exit at the first trade at/after 14:55",
+    "carried_exits": ["protective stop on live 1m bars; a gap through the stop fills at the next session's first trade", "completed daily close not BULL -> first trade of the next session", "MAST weekly completed state BEAR -> first trade of the next session"],
+    "pre_carry": "exits recorded before 14:55 on the entry day other than CARRY_NOT_APPROVED are kept as recorded"
+  }
+}

@@ -1,0 +1,2 @@
+# No third-party runtime dependencies: Python 3.14 standard library only (Mac and server; release v2026.11.1) (zoneinfo, sqlite3, ssl, http.server).
+# Tests: python3 -m unittest discover -s tests ; UI tests: node tests_js/*.js (Node 18+).

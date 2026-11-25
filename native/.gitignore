@@ -1,0 +1,17 @@
+.env
+data/
+__pycache__/
+*.sqlite3*
+.DS_Store
+*.pyc
+data/rule_lab_native.sqlite3*
+web/rule_lab_native_report.json
+web/rule_lab_native_report.tmp
+web/mast_weekly_view.json
+web/mast_weekly_view.tmp
+
+# NATIVE-CONTAINER-V1: VM-local settings file (may hold non-secret config only)
+deploy/app.env
+logs/
+# HOSTED-NATIVE-V1: owner-filled secrets (token, passcodes). chmod 600 on the server. Never commit.
+deploy/secrets.env

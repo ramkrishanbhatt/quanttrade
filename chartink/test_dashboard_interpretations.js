@@ -1,0 +1,18 @@
+'use strict';
+const assert=require('assert'),m=require('./dashboard_interpretations');
+assert.equal(m.remark('VWAP',100,{ltp:110}).tone,'up');
+assert.equal(m.remark('VWAP',120,{ltp:110}).tone,'down');
+assert.equal(m.remark('RSI',65,{}).tone,'up');
+assert.equal(m.remark('5m Buy/Sell Qty Ratio',1.3,{}).tone,'up');
+assert.equal(m.remark('5m Buy/Sell Qty Ratio',0.7,{}).tone,'down');
+assert.equal(m.remark('RSI',null,{}).tone,'warn');
+const calls=[{session_date:'today',rules_version:'old',side:'long'},{session_date:'today',side:'short'},{session_date:'past',side:'long'}];
+assert.equal(m.filterCalls(calls,'all','today',()=>false).length,2);
+assert.equal(m.filterCalls(calls,'short','today',()=>false).length,1);
+assert.equal(m.filterCalls(calls,'active','today',()=>false).length,0);
+assert.equal(m.filterCalls(calls,'history','today',()=>false).length,3);
+assert(m.summary({'ltp':110,'vwap':100,'15m vwap':101,'15m supertrend(7,3)':102},'long')[0].text.includes('In trend (Bullish)'));
+assert(m.summary({'5m buy qty':-1,'5m sell qty':0,'5m buy/sell qty ratio':5},'long')[2].text.includes('UNKNOWN'));
+const ranked=m.filterCalls([{session_date:'today',side:'long',symbol:'SCORE',tier:'EMERALD',lifecycle_status:'ACTIVE',group_scoring:{groups_won:7,score:100}},{session_date:'today',side:'long',symbol:'DIAMOND',tier:'DIAMOND',lifecycle_status:'ENTRY READY',group_scoring:{groups_won:6,score:95}}],'all','today',()=>true);
+assert.equal(ranked[0].symbol,'DIAMOND');
+console.log('13 interpretation / radar checks passed');

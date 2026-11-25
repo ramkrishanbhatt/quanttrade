@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict');
+const {evaluate}=require('./alert_first_view.js');
+const base={groups:{STRUCTURE:'PASS',MOMENTUM:'PASS',FLOW:'FAIL',PARTICIPATION:'PASS'},mast:'MAST NOT SHOWN',alert_coverage:{complete:true,warnings:[]},entry_safety:'PASS'};
+assert.equal(evaluate(base).entryConfirmed,true);
+assert.equal(evaluate({...base,alert_coverage:{complete:false,warnings:['Source capped']}}).entryConfirmed,false);
+assert.equal(evaluate({...base,groups:{...base.groups,STRUCTURE:'NOT AVAILABLE'}}).technicalConfirmed,false);
+assert.equal(evaluate({...base,mast_entry_gate:'FAIL'}).rejected,true);
+assert.equal(evaluate({...base,groups:{...base.groups,PARTICIPATION:'FAIL'}}).technicalConfirmed,false);
+assert.equal(evaluate({...base,order_share:.6}).flowText,'60.0% directional resting-order share');
+console.log('6 alert-first UI gate checks passed');

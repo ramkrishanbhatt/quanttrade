@@ -1,0 +1,78 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QuantTrade · MAST Weekly</title>
+<style>
+:root{--bg:#0b0f17;--panel:#141a26;--line:#1e2a3e;--text:#dfe6f3;--mute:#8593b0;--warn:#f5c46b;--up:#22c55e;--down:#ef4444;--acc:#00c8bc;--blue:#60a5fa}
+*{box-sizing:border-box} body{margin:0;padding:16px;background:var(--bg);color:var(--text);font:13px system-ui,-apple-system,sans-serif}
+a{color:var(--acc)} h1{font:700 18px ui-monospace,Menlo,monospace;margin:0;color:var(--acc);letter-spacing:.04em}
+h2{font:600 12px ui-monospace,Menlo,monospace;letter-spacing:.12em;color:var(--mute);margin:22px 0 8px;text-transform:uppercase}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.pill{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:4px 9px;font:12px ui-monospace,Menlo,monospace}
+.pill b{color:var(--text)} .pill{color:var(--mute)} .warn{color:var(--warn)} .up{color:var(--up)} .down{color:var(--down)} .mute{color:var(--mute)}
+.rule{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;line-height:1.6}
+.rule code{font:12px ui-monospace,Menlo,monospace;color:var(--text)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.tabs button{background:var(--panel);color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:7px 12px;font:600 12px ui-monospace,Menlo,monospace;cursor:pointer}
+.tabs button.on{color:var(--acc);border-color:var(--acc)}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;background:var(--panel);font-size:12px} td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;white-space:nowrap}
+th{color:var(--mute);font-weight:600;position:sticky;top:0;background:#101624} td.num{text-align:right;font-variant-numeric:tabular-nums}
+.st{font:700 11px ui-monospace,Menlo,monospace;padding:2px 6px;border-radius:4px;border:1px solid var(--line)}
+.BULL{color:var(--up)} .BEAR{color:var(--down)} .NEUTRAL{color:var(--blue)} .UNKNOWN{color:var(--mute)}
+.s-PENDING,.s-AWAITING_SESSION,.s-ENTRY_WINDOW_OPEN{color:var(--acc)} .s-FILLED{color:var(--up)} .s-MISSED,.s-EXPIRED,.s-NOT_DISCOVERED{color:var(--mute)} .s-AWAITING_CHARTINK_LISTING{color:var(--warn)}
+input,select{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+.note{color:var(--mute);font-size:12px;margin:6px 0}
+</style></head><body>
+<div class="bar"><h1>◆ MAST WEEKLY · PINE ENTRIES</h1><span id="app" class="pill"></span><a class="pill" href="/">← desk</a></div>
+<div class="bar" id="pills"></div>
+<div class="rule" id="rule"></div>
+<div class="tabs" id="tabs"></div>
+<div id="out"><p class="mute">Loading…</p></div>
+<script src="/liquidity_capacity.js?v=liqcap-20261118"></script>
+<script>
+// 18 Nov: modelled whole-share liquidity ceiling (LIQCAP_V1_RESEARCH, display only; cash excluded; not a fill).
+// Window from each lifecycle's own holding: weekly LONG -> 30-min window; same-session SHORT -> 5-min window;
+// a short without verified same-session holding (or an overnight short) -> UNKNOWN. Child slice always UNKNOWN.
+const LQON=typeof LiqCap!=='undefined';
+if(LQON){try{LiqCap.configure({base:location.port==='8788'?'':'http://127.0.0.1:8788'});const st=document.createElement('style');st.textContent=LiqCap.CSS;document.head.appendChild(st);LiqCap.install(document);}catch(_){}}
+const LQrec=(r,side)=>({symbol:r.symbol,side:r.side||side,strategy:'MAST_WEEKLY_ONLY_V1',holding:LiqCap.mastHolding(V,r.side||side,r),quantity:r.quantity,quantity_basis:r.quantity_source||r.quantity_basis,return_frozen:r.return_frozen,exit_time:r.exit_time,state:r.state});
+const LQo=(r,side)=>({});   // window from the lifecycle's own holding: same-day short 5-min, weekly long 30-min
+const LQB=(r,side)=>LQON?LiqCap.badge(LQrec(r,side),LQo(r,side)):'—';
+const LQK=(r,side,k)=>LQON?LiqCap.block(LQrec(r,side),{...LQo(r,side),key:'mast|'+k}):'—';
+let lqAt=0;
+function LQR(){if(!LQON||!V||Date.now()-lqAt<30000)return;lqAt=Date.now();
+ const syms=[...(V.entries.long||[]),...(V.entries.short||[]),...((V.ledger&&V.ledger.positions)||[])].map(r=>r.symbol);
+ LiqCap.refresh(syms).then(()=>render()).catch(()=>{});}
+const e=v=>String(v??'—').replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+const n=(v,d=2)=>v==null||v===''||isNaN(+v)?'—':(+v).toLocaleString('en-IN',{maximumFractionDigits:d,minimumFractionDigits:d});
+const pct=v=>v==null?'—':`<span class="${v>0?'up':v<0?'down':''}">${v>0?'+':''}${n(v)}%</span>`;
+const ist=s=>{if(!s)return '—';const d=new Date(s);return isNaN(d)?e(s):d.toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})};
+let V=null,tab='long',q='',fs='ALL';
+const SUP=[['rsi','RSI'],['adx 14','ADX'],['delivery %','Deliv %'],['daily buy/sell qty ratio','B/S qty'],['ttm pe','PE'],['as roce','ROCE'],['market cap','Mcap'],['stock vs sector %','vs Sector %']];
+function entryTable(rows,side){
+ if(!rows.length)return `<p class="note">No fresh ${side} cross in the completed week ${e(V.completed_week)}.</p>`;
+ const sup=SUP.map(s=>`<th>${s[1]}</th>`).join('');
+ return `<div class="wrap"><table><tr><th>Symbol</th><th>Entry status</th><th>Weekly close</th><th>SMA 10</th><th>Supertrend 10,3</th><th>vs SMA</th><th>vs ST</th><th>Prev week</th><th>Chartink ${side=='long'?'Group A':'Group B'}</th>${sup}<th title="Modelled whole-share liquidity ceiling, research only, cash excluded, not a fill">LIQ (modelled)</th></tr>${rows.map(r=>{const c=r.chartink,s=r.support||{};return `<tr><td><b>${e(r.symbol)}</b></td><td><span class="st s-${e(r.entry_status)}" title="${e(r.entry_note)}">${e(r.entry_status)}</span></td><td class="num">${n(r.close)}</td><td class="num">${n(r.sma10)}</td><td class="num">${n(r.supertrend)}</td><td class="num">${pct(r.dist_sma_pct)}</td><td class="num">${pct(r.dist_st_pct)}</td><td class="${e(r.prev_state)}">${e(r.prev_state)}</td><td>${c?`<span class="up">✓</span> ${ist(c.first_captured)} · ${c.alerts}×${c.list_truncated?' <span class="warn">(list truncated)</span>':''}`:'<span class="mute">not listed</span>'}</td>${SUP.map(k=>`<td class="num">${s[k[0]]==null||s[k[0]]==='NaN'?'—':e(s[k[0]])}</td>`).join('')}<td>${LQB(r,side)}</td></tr>`}).join('')}</table></div>`;
+}
+function render(){
+ if(!V)return;
+ const T={long:`Long entries (${V.entries.long.length})`,short:`Short entries · simulation (${V.entries.short.length})`,unconf:`Chartink listed, not confirmed (${V.chartink_unconfirmed.length})`,ledger:'Paper positions',trends:`All weekly states (${V.trends.length})`};
+ document.getElementById('tabs').innerHTML=Object.entries(T).map(([k,t])=>`<button class="${k==tab?'on':''}" onclick="tab='${k}';render()">${t}</button>`).join('');
+ let h='';
+ if(tab=='long'||tab=='short')h=`<h2>${tab=='long'?'Fresh BULL cross':'Fresh BEAR cross'} · completed week of ${e(V.completed_week)} · eligible session ${e(V.eligible_session)}</h2>${tab=='short'?'<p class="note warn">Shorts are research simulation only (multi-day cash shorts are not executable without a verified borrow/delivery route).</p>':''}`+entryTable(V.entries[tab],tab);
+ else if(tab=='unconf')h=`<h2>Listed by Chartink in week of ${e(V.chartink_listing_week)} but not a confirmed MAST cross here</h2><p class="note">Discovery only. NOT_IN_SHARED_SOURCE = not yet in the Upstox weekly fetch (ETFs/indices never are; equities are queued for the next refresh).</p><div class="wrap"><table><tr><th>Symbol</th><th>Side</th><th>MAST state (completed week)</th><th>Reason</th><th>First listed</th><th>Alerts</th></tr>${V.chartink_unconfirmed.map(u=>`<tr><td>${e(u.symbol)}</td><td>${e(u.side)}</td><td class="${e(u.mast_state)}">${e(u.mast_state)}</td><td class="mute">${e(u.mast_reason)}</td><td>${ist(u.first_captured)}</td><td class="num">${u.alerts}${u.list_truncated?' <span class="warn">trunc</span>':''}</td></tr>`).join('')||'<tr><td colspan="6">None.</td></tr>'}</table></div>`;
+ else if(tab=='ledger'){const L=V.ledger;h=`<h2>Paper ledger · ${e(V.strategy)} · ${e(V.config_hash)}</h2>`+(!L?'<p class="note">Runner not started yet, so no paper positions exist. Entries can only occur at the first valid quote of an eligible session.</p>':`<div class="bar"><span class="pill">Lifecycles <b>${L.lifecycles}</b></span><span class="pill">Realised <b>${n(L.realised_pnl)}</b></span><span class="pill">Realised net <b>${n(L.realised_pnl_net)}</b></span><span class="pill">Unrealised <b>${n(L.unrealised_pnl)}</b></span><span class="pill">Signals <b>${e(JSON.stringify(L.signals))}</b></span></div><div class="wrap"><table><tr><th>Symbol</th><th>Side</th><th>State</th><th>Entry</th><th>Qty</th><th>Since entry</th><th>Daily MTM</th><th>Unrealised</th><th>Booked %</th><th>Realised net</th><th>Post-exit</th><th>Held qty vs LIQ ceiling (modelled)</th></tr>${L.positions.map(p=>`<tr><td>${e(p.symbol)}</td><td>${e(p.side)}</td><td>${e(p.state)}</td><td class="num">${n(p.entry_price)}</td><td class="num">${n(p.quantity)}</td><td class="num">${pct(p.since_entry_pct)}</td><td class="num">${pct(p.daily_mtm_pct)}</td><td class="num">${n(p.unrealised_pnl)}</td><td class="num">${pct(p.booked_pct)}</td><td class="num">${n(p.realised_pnl_net)}</td><td class="num">${pct(p.post_exit_pct)}</td><td>${LQK(p,p.side,p.symbol+'|'+(p.id||p.entry_time||''))}</td></tr>`).join('')||'<tr><td colspan="12">No positions yet.</td></tr>'}</table></div>`)}
+ else h=`<h2>Completed-week MAST state</h2><div class="bar"><input id="tq" placeholder="Search symbol" value="${e(q)}" oninput="q=this.value;trows()"><select onchange="fs=this.value;trows()">${['ALL','BULL','BEAR','NEUTRAL','UNKNOWN'].map(s=>`<option ${s==fs?'selected':''}>${s}</option>`).join('')}</select><span class="note" id="tn"></span></div><div class="wrap" style="max-height:70vh" id="tlist"></div>`;
+ document.getElementById('out').innerHTML=h+`<p class="note">${(V.notes||[]).map(e).join('<br>')}</p>`;
+ if(tab=='trends')trows();
+}
+function trows(){const rows=V.trends.filter(r=>(fs=='ALL'||r.state==fs)&&(!q||r.symbol.includes(q.toUpperCase())));
+ document.getElementById('tn').textContent=rows.length+' shown';
+ document.getElementById('tlist').innerHTML=`<table><tr><th>Symbol</th><th>State</th><th>Weeks in state</th><th>Prev</th><th>Close</th><th>SMA 10</th><th>Supertrend</th><th>vs SMA</th><th>vs ST</th><th>Note</th></tr>${rows.slice(0,1500).map(r=>`<tr><td>${e(r.symbol)}</td><td class="${e(r.state)}">${e(r.state)}</td><td class="num">${r.weeks_in_state}</td><td class="${e(r.prev_state)}">${e(r.prev_state)}</td><td class="num">${n(r.close)}</td><td class="num">${n(r.sma10)}</td><td class="num">${n(r.supertrend)}</td><td class="num">${pct(r.dist_sma_pct)}</td><td class="num">${pct(r.dist_st_pct)}</td><td class="mute">${e(r.reason||'')}</td></tr>`).join('')}</table>`}
+function load(){fetch('/mast_weekly_view.json?'+Date.now()).then(r=>{if(!r.ok)throw new Error('view not generated yet');return r.json()}).then(d=>{V=d;
+ document.getElementById('app').innerHTML=`<b>${e(d.app)}</b>`;
+ const c=d.counts||{};
+ document.getElementById('pills').innerHTML=[`Strategy <b>${e(d.strategy)}</b>`,`Config <b>${e(d.config_hash)}</b>`,`Runner <b class="${/RUNNING/.test(d.runner)?'up':'warn'}">${e(d.runner)}</b>`,`Completed week <b>${e(d.completed_week)}</b>`,`Eligible session <b>${e(d.eligible_session)}</b>`,`Data as of <b>${ist(d.data_as_of)}</b>`,`Page built <b>${ist(d.generated_at)}</b>`,`<span class="BULL">BULL ${c.BULL||0}</span> · <span class="BEAR">BEAR ${c.BEAR||0}</span> · <span class="NEUTRAL">NEUTRAL ${c.NEUTRAL||0}</span> · <span class="UNKNOWN">UNKNOWN ${c.UNKNOWN||0}</span>`].map(x=>`<span class="pill">${x}</span>`).join('');
+ const R=d.rule;document.getElementById('rule').innerHTML=`<b>LONG</b> <code>${e(R.long)}</code><br><b>SHORT</b> <code>${e(R.short)}</code><br><b>ENTRY</b> ${e(R.entry)} · <b>EXIT</b> ${e(R.exit)}<br><span class="mute">${e(R.not_used)} Paper only · no broker orders · source ${e(d.source)} · Pine reference: MAST Trend © NiftyKishore (MPL 2.0), indicator lines only.</span>`;
+ render();LQR();}).catch(x=>document.getElementById('out').innerHTML=`<p class="warn">Unavailable: ${e(x.message)}</p>`)}
+load();setInterval(load,60000);
+</script></body></html>

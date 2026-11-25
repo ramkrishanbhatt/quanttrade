@@ -1,0 +1,40 @@
+# HOSTED-NATIVE-V1 (built on NATIVE-CONTAINER-V1). PAPER only. One app replica + Caddy (automatic HTTPS).
+# Usage, host setup and acceptance checklist: deploy/README.md
+#   QTN_RELEASE_TAG=v2026.11.1 QTN_DOMAIN=<your-name>.duckdns.org docker compose up -d --build
+# Secrets (Upstox Analytics Token, passcodes) come from deploy/secrets.env (owner-filled, chmod 600, gitignored).
+# No app port is published: Caddy (80 for the certificate challenge + redirect, 443) is the only entry point.
+services:
+  quanttrade-next:
+    build: .
+    image: quanttrade-next:${QTN_RELEASE_TAG:-dev}
+    env_file:
+      - deploy/app.env                  # non-secret settings (template: deploy/app.env.example)
+      - deploy/secrets.env              # token + passcodes (template: deploy/secrets.env.example)
+    environment:
+      QTN_RELEASE_TAG: ${QTN_RELEASE_TAG:?set QTN_RELEASE_TAG to the immutable release id}   # recorded in backup identity
+    volumes:
+      - /srv/quanttrade/data:/app/data  # local VM block storage (SQLite WAL; never a network filesystem)
+      - /srv/quanttrade/backup:/backup  # SEPARATE disk if available; nightly backups, newest 7 verified sets kept
+    restart: unless-stopped
+    stop_grace_period: 90s
+    networks: [internal]
+
+  caddy:
+    image: caddy:2.8-alpine
+    depends_on: [quanttrade-next]
+    ports: ["80:80", "443:443"]
+    environment:
+      QTN_DOMAIN: ${QTN_DOMAIN:?set QTN_DOMAIN to the DNS name pointing at this server}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data                # certificates (renewed automatically)
+      - caddy_config:/config
+    restart: unless-stopped
+    networks: [internal]
+
+volumes:
+  caddy_data: {}
+  caddy_config: {}
+
+networks:
+  internal: {}

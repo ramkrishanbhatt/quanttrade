@@ -1,0 +1,25 @@
+{
+ "strategy": "MAST_WEEKLY_ONLY_V1",
+ "component": "chartink_adapter",
+ "status": "STAGED_NOT_ACTIVE",
+ "recorded": "2026-10-29T15:00+05:30",
+ "config": "../quanttrade_next/rules/staging_mast_weekly/mast_weekly_only_v1.json",
+ "config_hash": "45f00fff0b6f3bed",
+ "note": "Engineering identity separate from all existing Chartink strategy code; no existing file modified. mast_core.py must stay byte-identical to quanttrade_next/qtn/mast_core.py.",
+ "sha256": {
+  "mast_core.py": "e48c6d13ac4209da9edc48d8a71bc077874294dfa7ac36db587b495bba17a1c2",
+  "mast_weekly_chartink.py": "6470757f816a6b94bbe6daae015ee13d53c88191716d63e3fa6fe56586fa0ca0",
+  "test_mast_weekly_chartink.py": "b563e733abb6a2c8c94ab883034a24a57902bebd6b762751278a3366b720eeeb",
+  "mast_weekly.html": "4b8a68fcfe7aa24e870c585c2e0b75c04e47daffc6a7961cc5663dfbcb8f4a5e",
+  "mast_weekly_tab.js": "d18da84b5e35bf2c25af90e9294aa5349a76430bc810a7f79cad368e1f481336",
+  "dashboard_v4.js": "a0efc2da97cd8cbd53767dbf4c6958156c1027118fdce169f83afd634b3c7ad8",
+  "paper_ledger.js": "c76d44a4d324ca0046f6de2f2c1b01033c6887cc7518665c6e54509f2597bb2f",
+  "live_dashboard.html": "382083ac1f8455b16d04e875f4e5ddc44b2a9fab1fdb60cfd7e751d0aa7e642b",
+  "test_paper_panel.js": "d69539858d96c5a4bc0715152d8d047b3a6603ecd291670873f3635acb67ba45"
+ },
+ "ui": "MAST Weekly nav page + MAST Weekly ledger tab in Positions panel (dashboard_v4.js load/label, paper_ledger.totals skips signal-only cards, script tag in live_dashboard.html)",
+ "short_mode": "INTRADAY_SAME_SESSION, square-off 15:20",
+ "revision": "review-fix-3 2026-10-29 (unverified EXIT_PENDING exposure; persistent ledger tabs); native counterpart on quanttrade_next dev",
+ "execution_policy": "mast-exec-2-2026-10-29 (unverified price break -> flagged exit; backfilled weeks; ltt>=first_observed)",
+ "note_policy": "The config hash covers rule parameters only. The forced exit on an unverified price break is a trading-behaviour change, identified by execution_policy, which is stored on every lifecycle."
+}

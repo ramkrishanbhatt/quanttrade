@@ -1,0 +1,21 @@
+# HOSTED-NATIVE-V1: automatic HTTPS (Let's Encrypt, auto-renewed) in front of the single Native app.
+# The app itself enforces PASSCODE_V1 (viewer + owner passcodes); Caddy adds TLS, headers and a body-size cap.
+{$QTN_DOMAIN} {
+	encode gzip
+	request_body {
+		max_size 1MB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy no-referrer
+		-Server
+	}
+	reverse_proxy quanttrade-next:8788 {
+		header_up X-Forwarded-Proto https
+		transport http {
+			read_timeout 120s
+		}
+	}
+}

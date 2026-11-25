@@ -1,0 +1,12 @@
+--- quanttrade_engine.py	2026-10-21 18:40:39
++++ quanttrade_engine.py (patched)	2026-10-21 22:15:10
+@@ -748,7 +748,8 @@
+         if RULES.get('strategy_engine')=='alert_first_v19':
+             from alert_first_strategy import run as alert_run
+             calls,diagnostics,digest,watchlist=alert_run(db,widgets,observed_at,bucket,RULES)
+-            for shadow_path in (ROOT/'rules_shadow.json',ROOT/'rules_shadow_v20_2.json'):
++            # v20.1 always; further paper shadows only when the owner places an approved file in rules_active_shadows/
++            for shadow_path in (ROOT/'rules_shadow.json',*sorted((ROOT/'rules_active_shadows').glob('*.json'))):
+                 if not shadow_path.exists():continue  # parallel paper ledgers (own config hash); never break the main engine
+                 try:
+                     shadow=json.loads(shadow_path.read_text())

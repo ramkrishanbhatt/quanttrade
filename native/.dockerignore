@@ -1,0 +1,13 @@
+.git
+.env
+.env.*
+data/
+docs/
+tests/
+tests_js/
+staging/
+rollback_*/
+**/__pycache__
+*.sqlite3*
+deploy/app.env
+deploy/secrets.env

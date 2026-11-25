@@ -1,0 +1,100 @@
+{
+  "id": "long_trend",
+  "name": "Long Continuation",
+  "version": "1.0-research",
+  "enabled": true,
+  "horizon": "intraday",
+  "side": "long",
+  "stop_field": "15m vwap",
+  "entry": {
+    "all": [
+      {
+        "field": "ltp",
+        "op": ">",
+        "other": "vwap"
+      },
+      {
+        "field": "ltp",
+        "op": ">",
+        "other": "15m vwap"
+      },
+      {
+        "field": "ltp",
+        "op": ">",
+        "other": "15m supertrend(7,3)"
+      },
+      {
+        "field": "5m close",
+        "op": ">",
+        "other": "5m open"
+      },
+      {
+        "field": "ltp",
+        "op": ">",
+        "other": "1m open"
+      },
+      {
+        "field": "5m buy/sell qty ratio",
+        "op": ">=",
+        "value": 1.3
+      },
+      {
+        "field": "5m buy qty",
+        "op": ">=",
+        "value": 0
+      },
+      {
+        "field": "5m sell qty",
+        "op": ">",
+        "value": 0
+      },
+      {
+        "field": "turnover_proxy",
+        "op": ">=",
+        "value": 10000000
+      },
+      {
+        "field": "risk_pct",
+        "op": ">",
+        "value": 0
+      },
+      {
+        "field": "risk_pct",
+        "op": "<=",
+        "value": 2
+      },
+      {
+        "field": "ltp",
+        "op": ">",
+        "other": "15m ema"
+      },
+      {
+        "field": "ema 20",
+        "op": ">",
+        "other": "ema 50"
+      },
+      {
+        "any": [
+          {
+            "field": "vo 20 sma - v/smar",
+            "op": ">=",
+            "value": 1.5
+          },
+          {
+            "field": "5m buy/sell qty ratio",
+            "op": ">=",
+            "value": 2
+          }
+        ]
+      }
+    ]
+  },
+  "notes": [
+    "Hypothesis, not a proven best rule.",
+    "Turnover proxy is LTP times cumulative daily volume, not exact traded turnover.",
+    "Current intraday bars may be forming; source membership recorded but not counted as independent votes.",
+    "Fixed entry range equals observed call LTP; no invented executable range.",
+    "Trail: directional 15m VWAP, never loosen; breakeven reference after observed +1%; prior stop checked before update.",
+    "One trial per symbol/strategy/config hash/session; all trials retained."
+  ]
+}

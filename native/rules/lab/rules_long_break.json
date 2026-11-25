@@ -1,0 +1,77 @@
+{
+  "id": "long_break",
+  "name": "Long Breakout",
+  "version": "1.0-research-upstox-native",
+  "enabled": true,
+  "horizon": "intraday",
+  "side": "long",
+  "stop_field": "15m vwap",
+  "entry": {
+    "all": [
+      {
+        "field": "ltp",
+        "op": ">",
+        "other": "vwap"
+      },
+      {
+        "field": "ltp",
+        "op": ">",
+        "other": "15m vwap"
+      },
+      {
+        "field": "ltp",
+        "op": ">",
+        "other": "15m supertrend(7,3)"
+      },
+      {
+        "field": "5m close",
+        "op": ">",
+        "other": "5m open"
+      },
+      {
+        "field": "ltp",
+        "op": ">",
+        "other": "1m open"
+      },
+      {
+        "field": "turnover_proxy",
+        "op": ">=",
+        "value": 10000000
+      },
+      {
+        "field": "risk_pct",
+        "op": ">",
+        "value": 0
+      },
+      {
+        "field": "risk_pct",
+        "op": "<=",
+        "value": 2
+      },
+      {
+        "field": "ltp",
+        "op": ">",
+        "other": "15m high"
+      },
+      {
+        "field": "vo 20 sma - v/smar",
+        "op": ">=",
+        "value": 1.5
+      }
+    ]
+  },
+  "notes": [
+    "Hypothesis, not a proven best rule.",
+    "Turnover proxy is LTP times cumulative daily volume, not exact traded turnover.",
+    "Current intraday bars may be forming; source membership recorded but not counted as independent votes.",
+    "Fixed entry range equals observed call LTP; no invented executable range.",
+    "Trail: directional 15m VWAP, never loosen; breakeven reference after observed +1%; prior stop checked before update.",
+    "One trial per symbol/strategy/config hash/session; all trials retained."
+  ],
+  "derived_from": "chrome_capture_test/rule_lab/rules_long_break.json",
+  "native_changes": [
+    "removed 5m buy/sell qty ratio, 5m buy qty and 5m sell qty clauses (Upstox does not provide executed buy/sell quantity)",
+    "Chartink 'prev 15m high/low' (last completed 15m bar) mapped to native '15m high/low' (completed [0])",
+    "1m open is the last completed minute on Upstox (Chartink: current forming minute)"
+  ]
+}

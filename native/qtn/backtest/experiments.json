@@ -1,0 +1,12 @@
+{
+  "id": "ASTRA_OFFLINE_2026_11_03_V1",
+  "activation": "NEVER_AUTOLOAD_RESEARCH_ONLY",
+  "preregistration_note": "Fixed before running this package. Existing historical data has already been inspected; retrospective results are not pristine holdout.",
+  "mast": [
+    {"id": "BASELINE", "policy": "production completed-week long exit, next-week open proxy"},
+    {"id": "TRAIL_1R_1P5ATR", "R": "1.5 * weekly ATR10 at signal", "arm": "weekly close >= entry + R", "trail": "highest completed close - 1.5 * current ATR10; monotone; applies next week"},
+    {"id": "TIME_8W", "policy": "same entry, earlier of baseline exit or open after eight completed holding weeks"}
+  ],
+  "swing": {"modes": ["T2R", "T3R", "HALF2R_TRAIL"], "policy": "unchanged swing signals/stops with corrected cash accounting; latest 30% dates reported separately"},
+  "native": {"exact": "BLOCKED until quote/ATP/book/regime/PIT inputs and parity are available", "proxy": "not silently promoted"}
+}

@@ -1,0 +1,37 @@
+{
+  "id": "RISK_CAP_V1",
+  "status": "WITHDRAWN 2026-11-04 - superseded by docs/research/2026-11-04/adaptive_exit_rfc/ (0.5% emergency hurts SYM; breakeven at +1% already exists in native; 14:57 neutral). Never loaded.",
+  "created": "2026-11-04",
+  "evidence": "docs/research/2026-11-04/claude_risk_review/REVIEW.md",
+  "baseline_unchanged": true,
+  "paper_only": true,
+  "applies_to": {
+    "native": "new paper strategy ids native_v1_0_1_sym_riskcap and native_v1_riskcap (same entries as their parents; parents keep running unchanged for comparison)",
+    "mast": "new paper ledger MAST_WEEKLY_RISKCAP_V1 for SHORTS only; MAST weekly longs are not given a 0.5% stop (35 of 44 open longs touched -0.5% while the group is +3.5% since entry)"
+  },
+  "exits_any_first": [
+    {
+      "id": "HARD_ADVERSE",
+      "rule": "directional return from entry <= -0.50% on a fresh tick (LTP with ltt >= entry time)",
+      "active_during_warmup": true,
+      "execution": "exit request at the first fresh quote; never assume a fill at the threshold; gaps can exceed 0.5%"
+    },
+    {
+      "id": "LOCK_BREAKEVEN",
+      "rule": "once favourable excursion >= +1.00% (from fresh ticks), stop = entry +/- 0.10% (covers modelled costs)",
+      "execution": "same as HARD_ADVERSE"
+    },
+    {
+      "id": "SHORT_SQUARE_OFF",
+      "rule": "every open short is exited at 14:57 IST; no new short entries at or after 14:45 IST"
+    },
+    {
+      "id": "PARENT_EXITS",
+      "rule": "all existing exits of the parent strategy remain (trail, family exits, 15:20 time exit)"
+    }
+  ],
+  "reentry": false,
+  "account_limits_separate": "per-stock % stop is not an account loss limit; daily/cumulative INR limits are a separate setting",
+  "existing_positions": "not changed; no stop is backdated; open MAST longs stay in the baseline ledger",
+  "promotion_gate": "10 comparable forward sessions, session-clustered, net of costs, worst loss and stop churn reported"
+}

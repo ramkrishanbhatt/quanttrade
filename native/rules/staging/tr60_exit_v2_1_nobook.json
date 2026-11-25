@@ -1,0 +1,921 @@
+{
+ "ruleset_id": "tr60_exit_v2_1_nobook",
+ "role": "SHADOW",
+ "version": "tr60-exit-v2.1.0-nobook-2026-11-03",
+ "description": "PAPER ONLY. tr60_exit_v2_1 with ONE change: the BOOK REVERSAL (standing order-book share > 60%) exit is switched off. Everything else identical. Not activated.",
+ "parent": "tr60_exit_v2_1 (staging)",
+ "changes_from_parent": [
+  "exit_policy.fast_reversal.enabled = false (evidence: 3 Nov exit review, claude/EXIT_REVIEW_2026-11-03.md; CARTRADE sold at -0.48% then +4.3%)"
+ ],
+ "families": [
+  {
+   "name": "BREAKOUT DETECTOR",
+   "side": "long",
+   "role": "primary",
+   "credit_group": "m5_volume_breakout",
+   "timeframe": "5m",
+   "evaluate_on": "m5_complete",
+   "parity": "VERIFIED DERIVATION (completed-bar timing)",
+   "rationale": "Completed 5m bar closes above the prior 5m high on a green body with volume >1.5x its 20-bar SMA.",
+   "invalidation": "Next completed 5m close back below the breakout bar's low or a RISK-OFF event.",
+   "condition": {
+    "all": [
+     {
+      "left": "m5_close",
+      "op": ">",
+      "right": "m5_high_1"
+     },
+     {
+      "left": "m5_close",
+      "op": ">",
+      "right": "m5_open"
+     },
+     {
+      "left": "m5_vol",
+      "op": ">",
+      "right": "m5_vol_sma20",
+      "mult": 1.5
+     }
+    ]
+   }
+  },
+  {
+   "name": "EARLY MOMENTUM DISCOVERY",
+   "side": "long",
+   "role": "primary",
+   "credit_group": "m1_momentum",
+   "timeframe": "1m",
+   "evaluate_on": "m1_complete",
+   "parity": "APPROXIMATION (1m VWAP = session HLC3xV from 1m bars; Chartink formula unpublished)",
+   "rationale": "Completed 1m bar green, above the prior 1m close and above session VWAP with volume >1.5x 10-bar SMA.",
+   "invalidation": "1m close back below session VWAP.",
+   "condition": {
+    "all": [
+     {
+      "left": "m1_close",
+      "op": ">",
+      "right": "m1_open"
+     },
+     {
+      "left": "m1_close",
+      "op": ">",
+      "right": "m1_close_1"
+     },
+     {
+      "left": "m1_close",
+      "op": ">",
+      "right": "m1_vwap"
+     },
+     {
+      "left": "m1_vol",
+      "op": ">",
+      "right": "m1_vol_sma10",
+      "mult": 1.5
+     }
+    ]
+   }
+  },
+  {
+   "name": "VOLUME BLAST DETECTOR",
+   "side": "long",
+   "role": "primary",
+   "credit_group": "m5_volume_breakout",
+   "timeframe": "5m",
+   "evaluate_on": "m5_complete",
+   "parity": "VERIFIED DERIVATION (completed-bar timing)",
+   "rationale": "Completed 5m volume >2x its 20-bar SMA. Direction-neutral volume expansion; shares credit group with Breakout because both are 5m volume-vs-SMA20 tests (no duplicate credit).",
+   "invalidation": "Not applicable (event).",
+   "condition": {
+    "all": [
+     {
+      "left": "m5_vol",
+      "op": ">",
+      "right": "m5_vol_sma20",
+      "mult": 2.0
+     }
+    ]
+   }
+  },
+  {
+   "name": "SWING ACCUMULATION BUILDER",
+   "side": "long",
+   "role": "primary",
+   "credit_group": "daily_accumulation",
+   "timeframe": "1d",
+   "evaluate_on": "m5_complete",
+   "parity": "APPROXIMATION (daily = completed history + in-progress session; AccDist formula assumed standard)",
+   "rationale": "Daily trend up (close>EMA20>EMA50), RSI14>50, AccDist rising today and on >=4 of the last 10 days vs 2 days earlier.",
+   "invalidation": "Daily close below EMA20.",
+   "condition": {
+    "all": [
+     {
+      "left": "d_close",
+      "op": ">",
+      "right": "d_ema20"
+     },
+     {
+      "left": "d_ema20",
+      "op": ">",
+      "right": "d_ema50"
+     },
+     {
+      "left": "d_rsi14",
+      "op": ">",
+      "right": 50
+     },
+     {
+      "left": "d_accdist",
+      "op": ">",
+      "right": "d_accdist_1"
+     },
+     {
+      "left": "d_accdist_up2_count10",
+      "op": ">=",
+      "right": 4
+     }
+    ]
+   }
+  },
+  {
+   "name": "INSTITUTIONAL BUYING DETECTOR",
+   "side": "long",
+   "role": "primary",
+   "credit_group": "flow_trend",
+   "timeframe": "15m/1d",
+   "evaluate_on": "m5_complete",
+   "enabled": false,
+   "disabled_reason": "UNAVAILABLE: requires Chartink buyer/seller-initiated quantity, trade-count and buy/sell VWAP fields that Upstox does not provide. Legacy label only; name does not identify institutions.",
+   "parity": "UNAVAILABLE (flow branch) - family disabled",
+   "rationale": "Legacy: 15m trend + daily AccDist/VWAP + executed-flow ratios + volume expansion.",
+   "invalidation": "n/a",
+   "condition": {
+    "all": [
+     {
+      "left": "m15_close",
+      "op": ">",
+      "right": "m15_ema20"
+     },
+     {
+      "left": "m15_ema20",
+      "op": ">",
+      "right": "m15_ema50"
+     },
+     {
+      "left": "d_accdist",
+      "op": ">",
+      "right": "d_accdist_1"
+     },
+     {
+      "left": "d_close",
+      "op": ">",
+      "right": "d_vwap"
+     },
+     {
+      "any": [
+       {
+        "all": [
+         {
+          "left": "m5_buy_sell_qty_ratio",
+          "op": ">",
+          "right": 1.25
+         },
+         {
+          "left": "m5_buy_sell_trade_ratio",
+          "op": ">",
+          "right": 1.25
+         },
+         {
+          "left": "m5_buy_vwap",
+          "op": ">",
+          "right": "m5_sell_vwap"
+         }
+        ]
+       },
+       {
+        "all": [
+         {
+          "left": "d_buy_sell_qty_ratio",
+          "op": ">",
+          "right": 1.25
+         },
+         {
+          "left": "d_buy_sell_trade_ratio",
+          "op": ">",
+          "right": 1.25
+         },
+         {
+          "left": "d_buy_vwap",
+          "op": ">",
+          "right": "d_sell_vwap"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "any": [
+       {
+        "left": "m5_vol",
+        "op": ">",
+        "right": "m5_vol_sma10",
+        "mult": 2.0
+       },
+       {
+        "left": "m15_vol",
+        "op": ">",
+        "right": "m15_vol_sma20",
+        "mult": 1.5
+       },
+       {
+        "left": "d_vol",
+        "op": ">",
+        "right": "d_vol_sma20",
+        "mult": 1.2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "RISK-OFF / LONG EXIT STATE",
+   "side": "short",
+   "role": "primary",
+   "credit_group": "m15_breakdown",
+   "timeframe": "15m/1d",
+   "evaluate_on": "m5_complete",
+   "parity": "VERIFIED DERIVATION (completed 15m bars; daily close = live LTP)",
+   "rationale": "15m close below EMA20 with a lower 15m high on volume >1.5x SMA20, and daily close below SMA10 or Supertrend(10,3). Bearish primary AND immediate long exit.",
+   "invalidation": "15m close back above EMA20 (see SHORT EXIT).",
+   "condition": {
+    "all": [
+     {
+      "left": "m15_close",
+      "op": "<",
+      "right": "m15_ema20"
+     },
+     {
+      "left": "m15_high",
+      "op": "<",
+      "right": "m15_high_1"
+     },
+     {
+      "left": "m15_vol",
+      "op": ">",
+      "right": "m15_vol_sma20",
+      "mult": 1.5
+     },
+     {
+      "any": [
+       {
+        "left": "d_close",
+        "op": "<",
+        "right": "d_sma10"
+       },
+       {
+        "left": "d_close",
+        "op": "<",
+        "right": "d_supertrend_10_3"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "EXHAUSTION + SELLER DOMINANCE DETECTOR",
+   "side": "short",
+   "role": "primary",
+   "credit_group": "m5_exhaustion",
+   "timeframe": "5m",
+   "evaluate_on": "m5_complete",
+   "enabled": false,
+   "disabled_reason": "UNAVAILABLE: clause '5m buyer/seller qty ratio < 0.80' needs Chartink executed-flow classification. See EXHAUSTION STRUCTURE (native) for the reproducible subset.",
+   "parity": "UNAVAILABLE (flow clause) - family disabled",
+   "rationale": "Legacy: new high rejected (red bar, lower close), 15m EMA20 flat/falling, sellers dominate executed flow.",
+   "invalidation": "n/a",
+   "condition": {
+    "all": [
+     {
+      "left": "m5_high",
+      "op": ">=",
+      "right": "m5_high_1"
+     },
+     {
+      "left": "m5_close",
+      "op": "<",
+      "right": "m5_open"
+     },
+     {
+      "left": "m5_close",
+      "op": "<",
+      "right": "m5_close_1"
+     },
+     {
+      "left": "m15_ema20",
+      "op": "<=",
+      "right": "m15_ema20_1"
+     },
+     {
+      "left": "m5_buy_sell_qty_ratio",
+      "op": "<",
+      "right": 0.8
+     }
+    ]
+   }
+  },
+  {
+   "name": "EXHAUSTION STRUCTURE (native)",
+   "side": "short",
+   "role": "primary",
+   "credit_group": "m5_exhaustion",
+   "timeframe": "5m",
+   "evaluate_on": "m5_complete",
+   "parity": "REPLACED EXPERIMENT (legacy Exhaustion minus the unavailable seller-dominance clause; NOT seller dominance)",
+   "rationale": "Completed 5m bar makes/equals a new high but closes red below the prior close while the 15m EMA20 is flat or falling.",
+   "invalidation": "Next completed 5m close above the exhaustion bar high.",
+   "condition": {
+    "all": [
+     {
+      "left": "m5_high",
+      "op": ">=",
+      "right": "m5_high_1"
+     },
+     {
+      "left": "m5_close",
+      "op": "<",
+      "right": "m5_open"
+     },
+     {
+      "left": "m5_close",
+      "op": "<",
+      "right": "m5_close_1"
+     },
+     {
+      "left": "m15_ema20",
+      "op": "<=",
+      "right": "m15_ema20_1"
+     }
+    ]
+   }
+  },
+  {
+   "name": "SHORT EXIT (COVER EXIT)",
+   "side": "short",
+   "role": "exit",
+   "credit_group": "m15_reclaim",
+   "timeframe": "15m",
+   "evaluate_on": "m5_complete",
+   "parity": "VERIFIED DERIVATION (completed 15m bars)",
+   "rationale": "15m close above EMA20 with a higher 15m low on volume >1.5x SMA20: immediate short exit and short-entry veto.",
+   "invalidation": "n/a (exit event).",
+   "condition": {
+    "all": [
+     {
+      "left": "m15_close",
+      "op": ">",
+      "right": "m15_ema20"
+     },
+     {
+      "left": "m15_low",
+      "op": ">",
+      "right": "m15_low_1"
+     },
+     {
+      "left": "m15_vol",
+      "op": ">",
+      "right": "m15_vol_sma20",
+      "mult": 1.5
+     }
+    ]
+   }
+  },
+  {
+   "name": "SCANNER GROUP A — FRESH WEEKLY BULL CROSS",
+   "side": "long",
+   "role": "context",
+   "credit_group": "weekly_mast",
+   "timeframe": "1w",
+   "evaluate_on": "m5_complete",
+   "parity": "VERIFIED DERIVATION (weeks = ISO weeks from daily candles; completed weeks only)",
+   "rationale": "Last completed week closed above weekly SMA10 and Supertrend(10,3) after being at/below one of them the week before.",
+   "invalidation": "Weekly close back below SMA10.",
+   "condition": {
+    "all": [
+     {
+      "left": "w_close_1",
+      "op": ">",
+      "right": "w_sma10_1"
+     },
+     {
+      "left": "w_close_1",
+      "op": ">",
+      "right": "w_supertrend_1"
+     },
+     {
+      "any": [
+       {
+        "left": "w_close_2",
+        "op": "<=",
+        "right": "w_sma10_2"
+       },
+       {
+        "left": "w_close_2",
+        "op": "<=",
+        "right": "w_supertrend_2"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "SCANNER GROUP B — FRESH WEEKLY BEAR CROSS",
+   "side": "short",
+   "role": "context",
+   "credit_group": "weekly_mast",
+   "timeframe": "1w",
+   "evaluate_on": "m5_complete",
+   "parity": "VERIFIED DERIVATION (mirror of Group A)",
+   "rationale": "Last completed week closed below weekly SMA10 and Supertrend(10,3) after being at/above one of them the week before.",
+   "invalidation": "Weekly close back above SMA10.",
+   "condition": {
+    "all": [
+     {
+      "left": "w_close_1",
+      "op": "<",
+      "right": "w_sma10_1"
+     },
+     {
+      "left": "w_close_1",
+      "op": "<",
+      "right": "w_supertrend_1"
+     },
+     {
+      "any": [
+       {
+        "left": "w_close_2",
+        "op": ">=",
+        "right": "w_sma10_2"
+       },
+       {
+        "left": "w_close_2",
+        "op": ">=",
+        "right": "w_supertrend_2"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "confluence": {
+  "bucket_minutes": 5,
+  "min_distinct_credit_groups": 2,
+  "long_primary": [
+   "BREAKOUT DETECTOR",
+   "EARLY MOMENTUM DISCOVERY",
+   "VOLUME BLAST DETECTOR",
+   "SWING ACCUMULATION BUILDER",
+   "INSTITUTIONAL BUYING DETECTOR"
+  ],
+  "short_primary": [
+   "RISK-OFF / LONG EXIT STATE",
+   "EXHAUSTION STRUCTURE (native)",
+   "EXHAUSTION + SELLER DOMINANCE DETECTOR"
+  ],
+  "long_conflict": "any bearish primary event in the same bucket",
+  "short_conflict": "two or more bullish credit groups in the same bucket",
+  "max_entry_confluence_age_minutes": 15
+ },
+ "confirmation": {
+  "long": {
+   "min_optional": 2,
+   "required": [
+    {
+     "name": "STRUCTURE",
+     "rationale": "LTP on the trade side of daily VWAP (exchange ATP); after 09:30 also of the 15m session VWAP (HLC3xV approximation).",
+     "condition_early": {
+      "all": [
+       {
+        "left": "ltp",
+        "op": ">",
+        "right": "d_vwap"
+       }
+      ]
+     },
+     "condition": {
+      "all": [
+       {
+        "left": "ltp",
+        "op": ">",
+        "right": "d_vwap"
+       },
+       {
+        "left": "ltp",
+        "op": ">",
+        "right": "m15_session_vwap"
+       }
+      ]
+     }
+    },
+    {
+     "name": "PARTICIPATION",
+     "rationale": "A VOLUME BLAST event in the same completed 5m bucket (direction-neutral participation).",
+     "condition": {
+      "all": [
+       {
+        "left": "bucket_volume_blast",
+        "op": "==",
+        "right": 1
+       }
+      ]
+     }
+    }
+   ],
+   "optional": [
+    {
+     "name": "MOMENTUM",
+     "rationale": "Last completed 5m bar body and LTP vs current 1m open both in trade direction.",
+     "condition": {
+      "all": [
+       {
+        "left": "m5_close",
+        "op": ">=",
+        "right": "m5_open"
+       },
+       {
+        "left": "ltp",
+        "op": ">=",
+        "right": "m1_open"
+       }
+      ]
+     }
+    },
+    {
+     "name": "RANGE_LOCATION",
+     "rationale": "LTP in the trade-side 40% of today's range. NEW native rule replacing the unavailable Chartink 5m buy/sell quantity RATIO gate; not a flow measure.",
+     "condition": {
+      "all": [
+       {
+        "left": "day_range_location",
+        "op": ">=",
+        "right": 0.6
+       }
+      ]
+     }
+    },
+    {
+     "name": "TREND",
+     "rationale": "Daily close vs EMA20 in trade direction; after 09:30 also completed 15m close vs 15m EMA20.",
+     "condition_early": {
+      "all": [
+       {
+        "left": "d_close",
+        "op": ">",
+        "right": "d_ema20"
+       }
+      ]
+     },
+     "condition": {
+      "all": [
+       {
+        "left": "d_close",
+        "op": ">",
+        "right": "d_ema20"
+       },
+       {
+        "left": "m15_close",
+        "op": ">",
+        "right": "m15_ema20"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "short": {
+   "min_optional": 2,
+   "required": [
+    {
+     "name": "STRUCTURE",
+     "rationale": "LTP on the trade side of daily VWAP (exchange ATP); after 09:30 also of the 15m session VWAP (HLC3xV approximation).",
+     "condition_early": {
+      "all": [
+       {
+        "left": "ltp",
+        "op": "<",
+        "right": "d_vwap"
+       }
+      ]
+     },
+     "condition": {
+      "all": [
+       {
+        "left": "ltp",
+        "op": "<",
+        "right": "d_vwap"
+       },
+       {
+        "left": "ltp",
+        "op": "<",
+        "right": "m15_session_vwap"
+       }
+      ]
+     }
+    },
+    {
+     "name": "PARTICIPATION",
+     "rationale": "A VOLUME BLAST event in the same completed 5m bucket (direction-neutral participation).",
+     "condition": {
+      "all": [
+       {
+        "left": "bucket_volume_blast",
+        "op": "==",
+        "right": 1
+       }
+      ]
+     }
+    }
+   ],
+   "optional": [
+    {
+     "name": "MOMENTUM",
+     "rationale": "Last completed 5m bar body and LTP vs current 1m open both in trade direction.",
+     "condition": {
+      "all": [
+       {
+        "left": "m5_close",
+        "op": "<=",
+        "right": "m5_open"
+       },
+       {
+        "left": "ltp",
+        "op": "<=",
+        "right": "m1_open"
+       }
+      ]
+     }
+    },
+    {
+     "name": "RANGE_LOCATION",
+     "rationale": "LTP in the trade-side 40% of today's range. NEW native rule replacing the unavailable Chartink 5m buy/sell quantity RATIO gate; not a flow measure.",
+     "condition": {
+      "all": [
+       {
+        "left": "day_range_location",
+        "op": "<=",
+        "right": 0.4
+       }
+      ]
+     }
+    },
+    {
+     "name": "TREND",
+     "rationale": "Daily close vs EMA20 in trade direction; after 09:30 also completed 15m close vs 15m EMA20.",
+     "condition_early": {
+      "all": [
+       {
+        "left": "d_close",
+        "op": "<",
+        "right": "d_ema20"
+       }
+      ]
+     },
+     "condition": {
+      "all": [
+       {
+        "left": "d_close",
+        "op": "<",
+        "right": "d_ema20"
+       },
+       {
+        "left": "m15_close",
+        "op": "<",
+        "right": "m15_ema20"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "veto": [
+  {
+   "name": "MAST_BEARISH_VETO_LONG",
+   "side": "long",
+   "unknown_policy": "disclose",
+   "rationale": "Fresh weekly bear cross blocks new longs.",
+   "condition": {
+    "all": [
+     {
+      "left": "w_close_1",
+      "op": "<",
+      "right": "w_sma10_1"
+     },
+     {
+      "left": "w_close_1",
+      "op": "<",
+      "right": "w_supertrend_1"
+     },
+     {
+      "any": [
+       {
+        "left": "w_close_2",
+        "op": ">=",
+        "right": "w_sma10_2"
+       },
+       {
+        "left": "w_close_2",
+        "op": ">=",
+        "right": "w_supertrend_2"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "MAST_BULLISH_VETO_SHORT",
+   "side": "short",
+   "unknown_policy": "disclose",
+   "rationale": "Fresh weekly bull cross blocks new shorts.",
+   "condition": {
+    "all": [
+     {
+      "left": "w_close_1",
+      "op": ">",
+      "right": "w_sma10_1"
+     },
+     {
+      "left": "w_close_1",
+      "op": ">",
+      "right": "w_supertrend_1"
+     },
+     {
+      "any": [
+       {
+        "left": "w_close_2",
+        "op": "<=",
+        "right": "w_sma10_2"
+       },
+       {
+        "left": "w_close_2",
+        "op": "<=",
+        "right": "w_supertrend_2"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "entry": {
+  "first_new_entry_ist": "09:20",
+  "last_new_entry_ist": "14:00",
+  "early_until_ist": "09:30",
+  "exit_families": {
+   "long": [
+    "RISK-OFF / LONG EXIT STATE"
+   ],
+   "short": [
+    "SHORT EXIT (COVER EXIT)"
+   ]
+  },
+  "hard_conflict_families": {
+   "long": [
+    "RISK-OFF / LONG EXIT STATE"
+   ],
+   "short": [
+    "SHORT EXIT (COVER EXIT)"
+   ]
+  },
+  "quote_max_age_s": 90,
+  "anchors": {
+   "late": {
+    "vwap": "m15_session_vwap",
+    "atr": "m15_atr14",
+    "resistance": "m15_high",
+    "support": "m15_low"
+   },
+   "early": {
+    "vwap": "d_vwap",
+    "atr": "m5_atr14",
+    "resistance": "m5_high",
+    "support": "m5_low"
+   }
+  }
+ },
+ "risk": {
+  "zone_atr_multiple": 0.3,
+  "stop_atr_multiple": 1.5,
+  "target_r_multiples": [
+   1.6,
+   3.4
+  ],
+  "maximum_stop_distance_pct": 2.0,
+  "maximum_trigger_extension_pct": 2.0,
+  "profit_protection_pct": 1.0,
+  "time_exit_ist": "15:20",
+  "stop_slippage_pct": 0.05,
+  "same_bar_stop_and_target": "AMBIGUOUS - stop assumed first (conservative)"
+ },
+ "selection": {
+  "max_new_entries_per_bucket": 5,
+  "max_new_entries_per_day": null,
+  "max_open_positions": null,
+  "one_position_per_symbol_side_per_day": true,
+  "quantity": "fallback_100 (Chartink daily buy avg qty UNAVAILABLE from Upstox)",
+  "limits_note": "null = no limit. Per-day / open-position caps are a pending user decision; setting them creates a new config hash."
+ },
+ "costs": {
+  "model": "indicative_intraday_equity",
+  "status": "ASSUMPTION - rates not verified for 2026; gross is primary, modeled net is indicative",
+  "brokerage_per_order_inr": 20.0,
+  "brokerage_pct_cap": 0.1,
+  "stt_sell_pct": 0.025,
+  "exchange_txn_pct": 0.00297,
+  "sebi_pct": 0.0001,
+  "stamp_buy_pct": 0.003,
+  "gst_pct": 18.0
+ },
+ "governance": {
+  "status": "UNVALIDATED",
+  "broker_execution": false,
+  "checkpoint_sessions": 5,
+  "promotion_review_sessions": 10,
+  "walkforward_sessions": 18,
+  "separate_versioned_ledger": true
+ },
+ "lifecycle_fixes": {
+  "trail_compare": "STORED_PRECISION",
+  "retest_revised_bars": true
+ },
+ "exit_policy": {
+  "mode": "TREND_RUNNER",
+  "contract": "docs/research/2026-10-22/TR60_CONTRACT.md v2.1.0",
+  "liquidate_at_t2": false,
+  "targets": "T1/T2 are reference milestones; T1 still arms breakeven protection",
+  "early_trail": "before early_until_ist: Main policy (entry.anchors.early vwap/atr, zone+stop ATR multiple)",
+  "late_trail": {
+   "from_ist": "09:30",
+   "reference": "m15_session_vwap",
+   "atr_field": "m15_atr14",
+   "buffer_atr_multiple": 1.0,
+   "reference_definition": "cumulative session VWAP of (H+L+C)/3 x volume over COMPLETED 15m bars; not a rolling 15m VWAP, not exchange ATP"
+  },
+  "breakeven_after_protection": true,
+  "retest_revised_bars": true,
+  "fast_reversal": {
+   "enabled": false,
+   "rule": "OPPOSING_SHARE_GT",
+   "opposing_share_gt": 0.6,
+   "observations": 1,
+   "act_on": "IMMEDIATE",
+   "source": "upstox_feed_full.tbq/tsq: STANDING total bid/ask quantity of the displayed book (not executed aggressor flow, not order arrivals, not institutional transactions)",
+   "long_signal": "tsq/(tbq+tsq) > 0.60",
+   "short_signal": "tbq/(tbq+tsq) > 0.60",
+   "exactly_threshold": "no signal",
+   "max_book_age_s": 5,
+   "max_trade_age_s": 5,
+   "book_timing": "no exchange book timestamp exists; book age = evaluation clock - local receipt time",
+   "execution": "see exit_policy.execution (CAUSAL_POST_DECISION)",
+   "book_updates_without_trade": true,
+   "noise_note": "one-snapshot imbalance is noisy and can whipsaw; measured, not assumed"
+  },
+  "technical_invalidation": {
+   "enabled": true,
+   "structure_group": "STRUCTURE",
+   "ongoing_groups": [
+    "MOMENTUM",
+    "RANGE_LOCATION",
+    "TREND"
+   ],
+   "min_ongoing_pass": 2,
+   "evaluate_on": "each 5m boundary while LIVE, only when the evaluated inputs changed",
+   "early_window": "before entry.early_until_ist the confirmation's condition_early is used (no forming/unavailable 15m values)",
+   "not_used": [
+    "PARTICIPATION / repeat Volume Blast",
+    "confluence or discovery age",
+    "entry cutoff",
+    "ranking",
+    "Radar presence"
+   ],
+   "unknown_policy": "UNKNOWN is a data alarm, never a FAIL; stops unchanged"
+  },
+  "execution": {
+   "price_policy": "CAUSAL_POST_DECISION",
+   "applies_to": [
+    "BOOK REVERSAL",
+    "TECHNICAL INVALIDATION"
+   ],
+   "cutoff": "book: local receipt time of the signalling observation; invalidation: evaluation clock at the boundary (full precision, persisted)",
+   "eligible_trade": "first accepted trade with exchange trade time strictly after the cutoff, received <= max_trade_age_s after it and not more than future_tolerance_s before it",
+   "max_trade_age_s": 5,
+   "future_tolerance_s": 1.0,
+   "tie_policy": "STRICT_AFTER (equal time is not after)",
+   "inherited_exits": "stop, trail, exit families and 15:20 time exit keep the A1 pricing unchanged",
+   "signal_mark": "last trade known at the decision is stored as a valuation mark, never as the execution"
+  }
+ }
+}

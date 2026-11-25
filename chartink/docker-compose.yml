@@ -1,0 +1,15 @@
+services:
+  eod-report:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    working_dir: /app
+    volumes:
+      - ./quanttrade_evidence.sqlite3:/app/quanttrade_evidence.sqlite3:ro
+      - ./output:/app/output
+    environment:
+      QUANTTRADE_DB_IMMUTABLE: "1"  # WAL database: read the checkpointed main file only (see DOCKER_README.md)
+    command: ["python", "eod_analysis_web.py"]
+    read_only: true
+    security_opt:
+      - no-new-privileges:true

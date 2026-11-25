@@ -1,0 +1,61 @@
+{
+ "status": "PROPOSED - NOT ACTIVATED",
+ "parent_config": "native_v1@f00e3ab75c00c6ab",
+ "date": "2026-10-27",
+ "author": "Claude independent review",
+ "freeze": "Rules freeze through 2026-11-01 23:59 IST: nothing here is loaded (rules/proposals/ is never read by the app). Activation = a separately approved challenger file with its own hash and ledger.",
+ "evaluation": {
+  "entries": "B and C compare on IDENTICAL baseline entries (same ruleset hash, same entry_time/price); re-entries reported separately",
+  "metrics": [
+   "gross and modeled-net notional-weighted %",
+   "equal-notional mean %",
+   "payoff ratio",
+   "turnover",
+   "max drawdown (realised path)",
+   "top-1/top-5 notional share and P/L ex-worst",
+   "median MFE giveback",
+   "session-clustered SE (session = unit)"
+  ],
+  "tool": "tools/research/session_diagnostics.py",
+  "out_of_sample": "freeze evaluation code and parameters before the first held-out session; held-out sessions are never used for tuning",
+  "promotion": "none from one day; review gate >= 10 comparable sessions, walk-forward >= 18"
+ },
+ "exposure": "Baseline quantity stays fallback_100 unless the user decides an exposure policy explicitly. Fixed 100 shares made BOSCHLTD 27% of 27 Oct Main notional (Rs 45.3 lakh) and its -0.89% stop = -Rs 40,248, more than the whole day's -Rs 11,691. No return to the old 1%-capital dependency is proposed.",
+ "id": "EXP-A-admission",
+ "title": "Admission-only: approved ceiling, then anti-chase, then retest - one change per variant, baseline exits unchanged",
+ "variants": [
+  {
+   "id": "A1",
+   "change": {
+    "selection.max_new_entries_per_day": "USER DECISION (no value proposed: a quota is not a quality guarantee)",
+    "selection.max_open_positions": "USER DECISION"
+   },
+   "schema": "supported today (fields exist, currently null)"
+  },
+  {
+   "id": "A2",
+   "change": "A1 + entry extension cap: (ltp - anchor)/anchor <= 1.0% (Main allows 2.0%)",
+   "fields": [
+    "ltp",
+    "m15_high",
+    "m5_high"
+   ],
+   "schema": "supported (risk.maximum_trigger_extension_pct)"
+  },
+  {
+   "id": "A3",
+   "change": "A2 + retest: after the breakout bucket, admit only when a completed 5m low has come back within 0.3 x m15_atr14 of m15_session_vwap (or m5_atr14/d_vwap before 09:30) and the following 5m close is back above it",
+   "fields": [
+    "m5_low",
+    "m5_close",
+    "m15_session_vwap",
+    "m15_atr14",
+    "d_vwap",
+    "m5_atr14"
+   ],
+   "schema": "REQUIRES CHANGE: a stateful 'retest after event' condition is not expressible in the stateless all/any/atleast leaf grammar"
+  }
+ ],
+ "failure_mode": "Fewer trades may simply drop the late-day winners; ceiling order (first-come) biases toward the open.",
+ "data_requirements": "Completed bars only; forming 15m values UNKNOWN before 09:30 (09:20 eligibility uses the early anchors)."
+}

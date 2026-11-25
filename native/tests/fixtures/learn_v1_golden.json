@@ -1,0 +1,2071 @@
+{
+ "core_arms": {
+  "CORE_DELIVERY_LONG": {
+   "all": {
+    "gross": 1.0,
+    "mae": -0.4,
+    "mfe": 1.2,
+    "n": 6,
+    "net": 0.41,
+    "win_pct": 100.0
+   },
+   "early": {
+    "gross": 1.0,
+    "mae": -0.4,
+    "mfe": 1.2,
+    "n": 3,
+    "net": 0.41,
+    "win_pct": 100.0
+   },
+   "late": {
+    "gross": 1.0,
+    "mae": -0.4,
+    "mfe": 1.2,
+    "n": 3,
+    "net": 0.41,
+    "win_pct": 100.0
+   },
+   "sessions": 6,
+   "split": [
+    "2026-11-04",
+    "2026-11-05"
+   ]
+  },
+  "CORE_INTRADAY_LONG": {
+   "all": {
+    "gross": 1.0,
+    "mae": -0.4,
+    "mfe": 1.2,
+    "n": 6,
+    "net": 0.84,
+    "win_pct": 100.0
+   },
+   "early": {
+    "gross": 1.0,
+    "mae": -0.4,
+    "mfe": 1.2,
+    "n": 3,
+    "net": 0.84,
+    "win_pct": 100.0
+   },
+   "late": {
+    "gross": 1.0,
+    "mae": -0.4,
+    "mfe": 1.2,
+    "n": 3,
+    "net": 0.84,
+    "win_pct": 100.0
+   },
+   "sessions": 6,
+   "split": [
+    "2026-11-04",
+    "2026-11-05"
+   ]
+  },
+  "CORE_INTRADAY_SHORT": {
+   "all": {
+    "gross": -1.0,
+    "mae": -0.4,
+    "mfe": 1.2,
+    "n": 6,
+    "net": -1.16,
+    "win_pct": 0.0
+   },
+   "early": {
+    "gross": -1.0,
+    "mae": -0.4,
+    "mfe": 1.2,
+    "n": 3,
+    "net": -1.16,
+    "win_pct": 0.0
+   },
+   "late": {
+    "gross": -1.0,
+    "mae": -0.4,
+    "mfe": 1.2,
+    "n": 3,
+    "net": -1.16,
+    "win_pct": 0.0
+   },
+   "sessions": 6,
+   "split": [
+    "2026-11-04",
+    "2026-11-05"
+   ]
+  }
+ },
+ "core_methods": {
+  "score": {
+   "gross": 0.3333,
+   "mae": -0.4,
+   "mfe": 1.2,
+   "n": 18,
+   "net": 0.03,
+   "win_pct": 66.7
+  }
+ },
+ "core_methods_note": "ranking score is uncalibrated; not a proven quality signal",
+ "costs_pct": {
+  "delivery_long": 0.59,
+  "intraday_long": 0.16,
+  "intraday_short": 0.16,
+  "native": 0.16
+ },
+ "filters": [
+  {
+   "all": {
+    "base": {
+     "gross": 0.15,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 24,
+     "net": -0.01,
+     "win_pct": 50.0
+    },
+    "delta": 0.35,
+    "pass": {
+     "gross": 0.5,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 12,
+     "net": 0.34,
+     "win_pct": 100.0
+    }
+   },
+   "early": {
+    "base": {
+     "gross": 0.15,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 12,
+     "net": -0.01,
+     "win_pct": 50.0
+    },
+    "delta": 0.35,
+    "pass": {
+     "gross": 0.5,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 6,
+     "net": 0.34,
+     "win_pct": 100.0
+    }
+   },
+   "expanding": [
+    {
+     "base_net": -0.01,
+     "delta": 0.35,
+     "pass_n": 2,
+     "pass_net": 0.34,
+     "session": "2026-11-02"
+    },
+    {
+     "base_net": -0.01,
+     "delta": 0.35,
+     "pass_n": 4,
+     "pass_net": 0.34,
+     "session": "2026-11-03"
+    },
+    {
+     "base_net": -0.01,
+     "delta": 0.35,
+     "pass_n": 6,
+     "pass_net": 0.34,
+     "session": "2026-11-04"
+    },
+    {
+     "base_net": -0.01,
+     "delta": 0.35,
+     "pass_n": 8,
+     "pass_net": 0.34,
+     "session": "2026-11-05"
+    },
+    {
+     "base_net": -0.01,
+     "delta": 0.35,
+     "pass_n": 10,
+     "pass_net": 0.34,
+     "session": "2026-11-06"
+    },
+    {
+     "base_net": -0.01,
+     "delta": 0.35,
+     "pass_n": 12,
+     "pass_net": 0.34,
+     "session": "2026-11-09"
+    }
+   ],
+   "expanding_delta_positive": [
+    6,
+    6
+   ],
+   "flags": [
+    "LOW_SAMPLE"
+   ],
+   "forward": {
+    "base": {
+     "gross": null,
+     "mae": null,
+     "mfe": null,
+     "n": 0,
+     "net": null,
+     "win_pct": null
+    },
+    "delta": null,
+    "pass": {
+     "gross": null,
+     "mae": null,
+     "mfe": null,
+     "n": 0,
+     "net": null,
+     "win_pct": null
+    },
+    "sessions": 0,
+    "since": "2026-11-23"
+   },
+   "id": "SHORT_DAILY_BELOW_EMA20",
+   "label": "Short only when daily close < 20-day EMA",
+   "late": {
+    "base": {
+     "gross": 0.15,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 12,
+     "net": -0.01,
+     "win_pct": 50.0
+    },
+    "delta": 0.35,
+    "pass": {
+     "gross": 0.5,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 6,
+     "net": 0.34,
+     "win_pct": 100.0
+    }
+   },
+   "note": null,
+   "sessions": 6,
+   "split": {
+    "early": [
+     "2026-11-02",
+     "2026-11-04"
+    ],
+    "late": [
+     "2026-11-05",
+     "2026-11-09"
+    ]
+   },
+   "status": "HOLDS_BOTH_HALVES",
+   "study_split": {
+    "cut": "2026-11-11",
+    "early_delta": 0.35,
+    "holds": null,
+    "late_delta": null
+   },
+   "unevaluable": 0,
+   "universe": "native_short"
+  },
+  {
+   "all": {
+    "base": {
+     "gross": 0.15,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 24,
+     "net": -0.01,
+     "win_pct": 50.0
+    },
+    "delta": 0.35,
+    "pass": {
+     "gross": 0.5,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 12,
+     "net": 0.34,
+     "win_pct": 100.0
+    }
+   },
+   "early": {
+    "base": {
+     "gross": 0.15,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 12,
+     "net": -0.01,
+     "win_pct": 50.0
+    },
+    "delta": 0.35,
+    "pass": {
+     "gross": 0.5,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 6,
+     "net": 0.34,
+     "win_pct": 100.0
+    }
+   },
+   "expanding": [
+    {
+     "base_net": -0.01,
+     "delta": 0.35,
+     "pass_n": 2,
+     "pass_net": 0.34,
+     "session": "2026-11-02"
+    },
+    {
+     "base_net": -0.01,
+     "delta": 0.35,
+     "pass_n": 4,
+     "pass_net": 0.34,
+     "session": "2026-11-03"
+    },
+    {
+     "base_net": -0.01,
+     "delta": 0.35,
+     "pass_n": 6,
+     "pass_net": 0.34,
+     "session": "2026-11-04"
+    },
+    {
+     "base_net": -0.01,
+     "delta": 0.35,
+     "pass_n": 8,
+     "pass_net": 0.34,
+     "session": "2026-11-05"
+    },
+    {
+     "base_net": -0.01,
+     "delta": 0.35,
+     "pass_n": 10,
+     "pass_net": 0.34,
+     "session": "2026-11-06"
+    },
+    {
+     "base_net": -0.01,
+     "delta": 0.35,
+     "pass_n": 12,
+     "pass_net": 0.34,
+     "session": "2026-11-09"
+    }
+   ],
+   "expanding_delta_positive": [
+    6,
+    6
+   ],
+   "flags": [
+    "LOW_SAMPLE"
+   ],
+   "forward": {
+    "base": {
+     "gross": null,
+     "mae": null,
+     "mfe": null,
+     "n": 0,
+     "net": null,
+     "win_pct": null
+    },
+    "delta": null,
+    "pass": {
+     "gross": null,
+     "mae": null,
+     "mfe": null,
+     "n": 0,
+     "net": null,
+     "win_pct": null
+    },
+    "sessions": 0,
+    "since": "2026-11-23"
+   },
+   "id": "SHORT_ALL_3_OPTIONAL",
+   "label": "Short only with all 3/3 optional checks",
+   "late": {
+    "base": {
+     "gross": 0.15,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 12,
+     "net": -0.01,
+     "win_pct": 50.0
+    },
+    "delta": 0.35,
+    "pass": {
+     "gross": 0.5,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 6,
+     "net": 0.34,
+     "win_pct": 100.0
+    }
+   },
+   "note": null,
+   "sessions": 6,
+   "split": {
+    "early": [
+     "2026-11-02",
+     "2026-11-04"
+    ],
+    "late": [
+     "2026-11-05",
+     "2026-11-09"
+    ]
+   },
+   "status": "HOLDS_BOTH_HALVES",
+   "study_split": {
+    "cut": "2026-11-11",
+    "early_delta": 0.35,
+    "holds": null,
+    "late_delta": null
+   },
+   "unevaluable": 0,
+   "universe": "native_short"
+  },
+  {
+   "all": {
+    "base": {
+     "gross": 0.15,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 24,
+     "net": -0.01,
+     "win_pct": 50.0
+    },
+    "delta": 0.0,
+    "pass": {
+     "gross": 0.15,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 24,
+     "net": -0.01,
+     "win_pct": 50.0
+    }
+   },
+   "early": {
+    "base": {
+     "gross": 0.15,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 12,
+     "net": -0.01,
+     "win_pct": 50.0
+    },
+    "delta": 0.0,
+    "pass": {
+     "gross": 0.15,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 12,
+     "net": -0.01,
+     "win_pct": 50.0
+    }
+   },
+   "expanding": [
+    {
+     "base_net": -0.01,
+     "delta": 0.0,
+     "pass_n": 4,
+     "pass_net": -0.01,
+     "session": "2026-11-02"
+    },
+    {
+     "base_net": -0.01,
+     "delta": 0.0,
+     "pass_n": 8,
+     "pass_net": -0.01,
+     "session": "2026-11-03"
+    },
+    {
+     "base_net": -0.01,
+     "delta": 0.0,
+     "pass_n": 12,
+     "pass_net": -0.01,
+     "session": "2026-11-04"
+    },
+    {
+     "base_net": -0.01,
+     "delta": 0.0,
+     "pass_n": 16,
+     "pass_net": -0.01,
+     "session": "2026-11-05"
+    },
+    {
+     "base_net": -0.01,
+     "delta": 0.0,
+     "pass_n": 20,
+     "pass_net": -0.01,
+     "session": "2026-11-06"
+    },
+    {
+     "base_net": -0.01,
+     "delta": 0.0,
+     "pass_n": 24,
+     "pass_net": -0.01,
+     "session": "2026-11-09"
+    }
+   ],
+   "expanding_delta_positive": [
+    0,
+    6
+   ],
+   "flags": [
+    "LOW_SAMPLE"
+   ],
+   "forward": {
+    "base": {
+     "gross": null,
+     "mae": null,
+     "mfe": null,
+     "n": 0,
+     "net": null,
+     "win_pct": null
+    },
+    "delta": null,
+    "pass": {
+     "gross": null,
+     "mae": null,
+     "mfe": null,
+     "n": 0,
+     "net": null,
+     "win_pct": null
+    },
+    "sessions": 0,
+    "since": "2026-11-23"
+   },
+   "id": "SHORT_VWAP_0_75_1_5",
+   "label": "Short 0.75%-1.5% below day VWAP",
+   "late": {
+    "base": {
+     "gross": 0.15,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 12,
+     "net": -0.01,
+     "win_pct": 50.0
+    },
+    "delta": 0.0,
+    "pass": {
+     "gross": 0.15,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 12,
+     "net": -0.01,
+     "win_pct": 50.0
+    }
+   },
+   "note": null,
+   "sessions": 6,
+   "split": {
+    "early": [
+     "2026-11-02",
+     "2026-11-04"
+    ],
+    "late": [
+     "2026-11-05",
+     "2026-11-09"
+    ]
+   },
+   "status": "FAILS_BOTH_HALVES",
+   "study_split": {
+    "cut": "2026-11-11",
+    "early_delta": 0.0,
+    "holds": null,
+    "late_delta": null
+   },
+   "unevaluable": 0,
+   "universe": "native_short"
+  },
+  {
+   "all": {
+    "base": {
+     "gross": 0.15,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 24,
+     "net": -0.01,
+     "win_pct": 50.0
+    },
+    "delta": 0.0,
+    "pass": {
+     "gross": 0.15,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 12,
+     "net": -0.01,
+     "win_pct": 50.0
+    }
+   },
+   "early": {
+    "base": {
+     "gross": 0.15,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 12,
+     "net": -0.01,
+     "win_pct": 50.0
+    },
+    "delta": 0.0,
+    "pass": {
+     "gross": 0.15,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 4,
+     "net": -0.01,
+     "win_pct": 50.0
+    }
+   },
+   "expanding": [
+    {
+     "base_net": -0.01,
+     "delta": null,
+     "pass_n": 0,
+     "pass_net": null,
+     "session": "2026-11-02"
+    },
+    {
+     "base_net": -0.01,
+     "delta": 0.0,
+     "pass_n": 4,
+     "pass_net": -0.01,
+     "session": "2026-11-03"
+    },
+    {
+     "base_net": -0.01,
+     "delta": 0.0,
+     "pass_n": 4,
+     "pass_net": -0.01,
+     "session": "2026-11-04"
+    },
+    {
+     "base_net": -0.01,
+     "delta": 0.0,
+     "pass_n": 8,
+     "pass_net": -0.01,
+     "session": "2026-11-05"
+    },
+    {
+     "base_net": -0.01,
+     "delta": 0.0,
+     "pass_n": 8,
+     "pass_net": -0.01,
+     "session": "2026-11-06"
+    },
+    {
+     "base_net": -0.01,
+     "delta": 0.0,
+     "pass_n": 12,
+     "pass_net": -0.01,
+     "session": "2026-11-09"
+    }
+   ],
+   "expanding_delta_positive": [
+    0,
+    6
+   ],
+   "flags": [
+    "LOW_SAMPLE"
+   ],
+   "forward": {
+    "base": {
+     "gross": null,
+     "mae": null,
+     "mfe": null,
+     "n": 0,
+     "net": null,
+     "win_pct": null
+    },
+    "delta": null,
+    "pass": {
+     "gross": null,
+     "mae": null,
+     "mfe": null,
+     "n": 0,
+     "net": null,
+     "win_pct": null
+    },
+    "sessions": 0,
+    "since": "2026-11-23"
+   },
+   "id": "SHORT_MARKET_DOWN_AT_ENTRY",
+   "label": "Short when the median stock is down > 0.5% since open at entry",
+   "late": {
+    "base": {
+     "gross": 0.15,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 12,
+     "net": -0.01,
+     "win_pct": 50.0
+    },
+    "delta": 0.0,
+    "pass": {
+     "gross": 0.15,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 8,
+     "net": -0.01,
+     "win_pct": 50.0
+    }
+   },
+   "note": null,
+   "sessions": 6,
+   "split": {
+    "early": [
+     "2026-11-02",
+     "2026-11-04"
+    ],
+    "late": [
+     "2026-11-05",
+     "2026-11-09"
+    ]
+   },
+   "status": "FAILS_BOTH_HALVES",
+   "study_split": {
+    "cut": "2026-11-11",
+    "early_delta": 0.0,
+    "holds": null,
+    "late_delta": null
+   },
+   "unevaluable": 0,
+   "universe": "native_short"
+  },
+  {
+   "all": {
+    "base": {
+     "gross": 0.15,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 24,
+     "net": -0.01,
+     "win_pct": 50.0
+    },
+    "delta": 0.0,
+    "pass": {
+     "gross": 0.15,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 12,
+     "net": -0.01,
+     "win_pct": 50.0
+    }
+   },
+   "early": {
+    "base": {
+     "gross": 0.15,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 12,
+     "net": -0.01,
+     "win_pct": 50.0
+    },
+    "delta": 0.0,
+    "pass": {
+     "gross": 0.15,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 8,
+     "net": -0.01,
+     "win_pct": 50.0
+    }
+   },
+   "expanding": [
+    {
+     "base_net": -0.01,
+     "delta": 0.0,
+     "pass_n": 4,
+     "pass_net": -0.01,
+     "session": "2026-11-02"
+    },
+    {
+     "base_net": -0.01,
+     "delta": 0.0,
+     "pass_n": 4,
+     "pass_net": -0.01,
+     "session": "2026-11-03"
+    },
+    {
+     "base_net": -0.01,
+     "delta": 0.0,
+     "pass_n": 8,
+     "pass_net": -0.01,
+     "session": "2026-11-04"
+    },
+    {
+     "base_net": -0.01,
+     "delta": 0.0,
+     "pass_n": 8,
+     "pass_net": -0.01,
+     "session": "2026-11-05"
+    },
+    {
+     "base_net": -0.01,
+     "delta": 0.0,
+     "pass_n": 12,
+     "pass_net": -0.01,
+     "session": "2026-11-06"
+    },
+    {
+     "base_net": -0.01,
+     "delta": 0.0,
+     "pass_n": 12,
+     "pass_net": -0.01,
+     "session": "2026-11-09"
+    }
+   ],
+   "expanding_delta_positive": [
+    0,
+    6
+   ],
+   "flags": [
+    "LOW_SAMPLE"
+   ],
+   "forward": {
+    "base": {
+     "gross": null,
+     "mae": null,
+     "mfe": null,
+     "n": 0,
+     "net": null,
+     "win_pct": null
+    },
+    "delta": null,
+    "pass": {
+     "gross": null,
+     "mae": null,
+     "mfe": null,
+     "n": 0,
+     "net": null,
+     "win_pct": null
+    },
+    "sessions": 0,
+    "since": "2026-11-23"
+   },
+   "id": "LONG_MARKET_UP_AT_ENTRY",
+   "label": "Long when the median stock is up > 0.5% since open at entry",
+   "late": {
+    "base": {
+     "gross": 0.15,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 12,
+     "net": -0.01,
+     "win_pct": 50.0
+    },
+    "delta": 0.0,
+    "pass": {
+     "gross": 0.15,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 4,
+     "net": -0.01,
+     "win_pct": 50.0
+    }
+   },
+   "note": null,
+   "sessions": 6,
+   "split": {
+    "early": [
+     "2026-11-02",
+     "2026-11-04"
+    ],
+    "late": [
+     "2026-11-05",
+     "2026-11-09"
+    ]
+   },
+   "status": "FAILS_BOTH_HALVES",
+   "study_split": {
+    "cut": "2026-11-11",
+    "early_delta": 0.0,
+    "holds": null,
+    "late_delta": null
+   },
+   "unevaluable": 0,
+   "universe": "native_long"
+  },
+  {
+   "all": {
+    "base": {
+     "gross": 0.15,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 24,
+     "net": -0.01,
+     "win_pct": 50.0
+    },
+    "delta": null,
+    "pass": {
+     "gross": null,
+     "mae": null,
+     "mfe": null,
+     "n": 0,
+     "net": null,
+     "win_pct": null
+    }
+   },
+   "early": {
+    "base": {
+     "gross": 0.15,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 12,
+     "net": -0.01,
+     "win_pct": 50.0
+    },
+    "delta": null,
+    "pass": {
+     "gross": null,
+     "mae": null,
+     "mfe": null,
+     "n": 0,
+     "net": null,
+     "win_pct": null
+    }
+   },
+   "expanding": [
+    {
+     "base_net": -0.01,
+     "delta": null,
+     "pass_n": 0,
+     "pass_net": null,
+     "session": "2026-11-02"
+    },
+    {
+     "base_net": -0.01,
+     "delta": null,
+     "pass_n": 0,
+     "pass_net": null,
+     "session": "2026-11-03"
+    },
+    {
+     "base_net": -0.01,
+     "delta": null,
+     "pass_n": 0,
+     "pass_net": null,
+     "session": "2026-11-04"
+    },
+    {
+     "base_net": -0.01,
+     "delta": null,
+     "pass_n": 0,
+     "pass_net": null,
+     "session": "2026-11-05"
+    },
+    {
+     "base_net": -0.01,
+     "delta": null,
+     "pass_n": 0,
+     "pass_net": null,
+     "session": "2026-11-06"
+    },
+    {
+     "base_net": -0.01,
+     "delta": null,
+     "pass_n": 0,
+     "pass_net": null,
+     "session": "2026-11-09"
+    }
+   ],
+   "expanding_delta_positive": [
+    0,
+    6
+   ],
+   "flags": [
+    "LOW_SAMPLE"
+   ],
+   "forward": {
+    "base": {
+     "gross": null,
+     "mae": null,
+     "mfe": null,
+     "n": 0,
+     "net": null,
+     "win_pct": null
+    },
+    "delta": null,
+    "pass": {
+     "gross": null,
+     "mae": null,
+     "mfe": null,
+     "n": 0,
+     "net": null,
+     "win_pct": null
+    },
+    "sessions": 0,
+    "since": "2026-11-23"
+   },
+   "id": "LONG_SKIP_10_00_10_59",
+   "label": "Long entries outside 10:00-10:59",
+   "late": {
+    "base": {
+     "gross": 0.15,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 12,
+     "net": -0.01,
+     "win_pct": 50.0
+    },
+    "delta": null,
+    "pass": {
+     "gross": null,
+     "mae": null,
+     "mfe": null,
+     "n": 0,
+     "net": null,
+     "win_pct": null
+    }
+   },
+   "note": null,
+   "sessions": 6,
+   "split": {
+    "early": [
+     "2026-11-02",
+     "2026-11-04"
+    ],
+    "late": [
+     "2026-11-05",
+     "2026-11-09"
+    ]
+   },
+   "status": "INSUFFICIENT",
+   "study_split": {
+    "cut": "2026-11-11",
+    "early_delta": null,
+    "holds": null,
+    "late_delta": null
+   },
+   "unevaluable": 0,
+   "universe": "native_long"
+  },
+  {
+   "all": {
+    "base": {
+     "gross": 0.15,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 24,
+     "net": -0.01,
+     "win_pct": 50.0
+    },
+    "delta": -0.35,
+    "pass": {
+     "gross": -0.2,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 12,
+     "net": -0.36,
+     "win_pct": 0.0
+    }
+   },
+   "early": {
+    "base": {
+     "gross": 0.15,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 12,
+     "net": -0.01,
+     "win_pct": 50.0
+    },
+    "delta": -0.35,
+    "pass": {
+     "gross": -0.2,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 6,
+     "net": -0.36,
+     "win_pct": 0.0
+    }
+   },
+   "expanding": [
+    {
+     "base_net": -0.01,
+     "delta": -0.35,
+     "pass_n": 2,
+     "pass_net": -0.36,
+     "session": "2026-11-02"
+    },
+    {
+     "base_net": -0.01,
+     "delta": -0.35,
+     "pass_n": 4,
+     "pass_net": -0.36,
+     "session": "2026-11-03"
+    },
+    {
+     "base_net": -0.01,
+     "delta": -0.35,
+     "pass_n": 6,
+     "pass_net": -0.36,
+     "session": "2026-11-04"
+    },
+    {
+     "base_net": -0.01,
+     "delta": -0.35,
+     "pass_n": 8,
+     "pass_net": -0.36,
+     "session": "2026-11-05"
+    },
+    {
+     "base_net": -0.01,
+     "delta": -0.35,
+     "pass_n": 10,
+     "pass_net": -0.36,
+     "session": "2026-11-06"
+    },
+    {
+     "base_net": -0.01,
+     "delta": -0.35,
+     "pass_n": 12,
+     "pass_net": -0.36,
+     "session": "2026-11-09"
+    }
+   ],
+   "expanding_delta_positive": [
+    0,
+    6
+   ],
+   "flags": [
+    "LOW_SAMPLE"
+   ],
+   "forward": {
+    "base": {
+     "gross": null,
+     "mae": null,
+     "mfe": null,
+     "n": 0,
+     "net": null,
+     "win_pct": null
+    },
+    "delta": null,
+    "pass": {
+     "gross": null,
+     "mae": null,
+     "mfe": null,
+     "n": 0,
+     "net": null,
+     "win_pct": null
+    },
+    "sessions": 0,
+    "since": "2026-11-23"
+   },
+   "id": "LONG_EXACTLY_2_OPTIONAL",
+   "label": "Long with exactly 2 (not 3) optional checks",
+   "late": {
+    "base": {
+     "gross": 0.15,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 12,
+     "net": -0.01,
+     "win_pct": 50.0
+    },
+    "delta": -0.35,
+    "pass": {
+     "gross": -0.2,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 6,
+     "net": -0.36,
+     "win_pct": 0.0
+    }
+   },
+   "note": null,
+   "sessions": 6,
+   "split": {
+    "early": [
+     "2026-11-02",
+     "2026-11-04"
+    ],
+    "late": [
+     "2026-11-05",
+     "2026-11-09"
+    ]
+   },
+   "status": "FAILS_BOTH_HALVES",
+   "study_split": {
+    "cut": "2026-11-11",
+    "early_delta": -0.35,
+    "holds": null,
+    "late_delta": null
+   },
+   "unevaluable": 0,
+   "universe": "native_long"
+  },
+  {
+   "all": {
+    "base": {
+     "gross": 0.15,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 24,
+     "net": -0.01,
+     "win_pct": 50.0
+    },
+    "delta": 0.35,
+    "pass": {
+     "gross": 0.5,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 12,
+     "net": 0.34,
+     "win_pct": 100.0
+    }
+   },
+   "early": {
+    "base": {
+     "gross": 0.15,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 12,
+     "net": -0.01,
+     "win_pct": 50.0
+    },
+    "delta": 0.35,
+    "pass": {
+     "gross": 0.5,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 6,
+     "net": 0.34,
+     "win_pct": 100.0
+    }
+   },
+   "expanding": [
+    {
+     "base_net": -0.01,
+     "delta": 0.35,
+     "pass_n": 2,
+     "pass_net": 0.34,
+     "session": "2026-11-02"
+    },
+    {
+     "base_net": -0.01,
+     "delta": 0.35,
+     "pass_n": 4,
+     "pass_net": 0.34,
+     "session": "2026-11-03"
+    },
+    {
+     "base_net": -0.01,
+     "delta": 0.35,
+     "pass_n": 6,
+     "pass_net": 0.34,
+     "session": "2026-11-04"
+    },
+    {
+     "base_net": -0.01,
+     "delta": 0.35,
+     "pass_n": 8,
+     "pass_net": 0.34,
+     "session": "2026-11-05"
+    },
+    {
+     "base_net": -0.01,
+     "delta": 0.35,
+     "pass_n": 10,
+     "pass_net": 0.34,
+     "session": "2026-11-06"
+    },
+    {
+     "base_net": -0.01,
+     "delta": 0.35,
+     "pass_n": 12,
+     "pass_net": 0.34,
+     "session": "2026-11-09"
+    }
+   ],
+   "expanding_delta_positive": [
+    6,
+    6
+   ],
+   "flags": [
+    "LOW_SAMPLE"
+   ],
+   "forward": {
+    "base": {
+     "gross": null,
+     "mae": null,
+     "mfe": null,
+     "n": 0,
+     "net": null,
+     "win_pct": null
+    },
+    "delta": null,
+    "pass": {
+     "gross": null,
+     "mae": null,
+     "mfe": null,
+     "n": 0,
+     "net": null,
+     "win_pct": null
+    },
+    "sessions": 0,
+    "since": "2026-11-23"
+   },
+   "id": "LONG_SCORE_95_PLUS",
+   "label": "Long with score >= 95",
+   "late": {
+    "base": {
+     "gross": 0.15,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 12,
+     "net": -0.01,
+     "win_pct": 50.0
+    },
+    "delta": 0.35,
+    "pass": {
+     "gross": 0.5,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 6,
+     "net": 0.34,
+     "win_pct": 100.0
+    }
+   },
+   "note": "ranking score is uncalibrated and not a proven quality signal; tracked to test it, not to use it",
+   "sessions": 6,
+   "split": {
+    "early": [
+     "2026-11-02",
+     "2026-11-04"
+    ],
+    "late": [
+     "2026-11-05",
+     "2026-11-09"
+    ]
+   },
+   "status": "HOLDS_BOTH_HALVES",
+   "study_split": {
+    "cut": "2026-11-11",
+    "early_delta": 0.35,
+    "holds": null,
+    "late_delta": null
+   },
+   "unevaluable": 0,
+   "universe": "native_long"
+  },
+  {
+   "all": {
+    "base": {
+     "gross": 0.15,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 24,
+     "net": -0.01,
+     "win_pct": 50.0
+    },
+    "delta": null,
+    "pass": {
+     "gross": null,
+     "mae": null,
+     "mfe": null,
+     "n": 0,
+     "net": null,
+     "win_pct": null
+    }
+   },
+   "early": {
+    "base": {
+     "gross": 0.15,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 12,
+     "net": -0.01,
+     "win_pct": 50.0
+    },
+    "delta": null,
+    "pass": {
+     "gross": null,
+     "mae": null,
+     "mfe": null,
+     "n": 0,
+     "net": null,
+     "win_pct": null
+    }
+   },
+   "expanding": [
+    {
+     "base_net": -0.01,
+     "delta": null,
+     "pass_n": 0,
+     "pass_net": null,
+     "session": "2026-11-02"
+    },
+    {
+     "base_net": -0.01,
+     "delta": null,
+     "pass_n": 0,
+     "pass_net": null,
+     "session": "2026-11-03"
+    },
+    {
+     "base_net": -0.01,
+     "delta": null,
+     "pass_n": 0,
+     "pass_net": null,
+     "session": "2026-11-04"
+    },
+    {
+     "base_net": -0.01,
+     "delta": null,
+     "pass_n": 0,
+     "pass_net": null,
+     "session": "2026-11-05"
+    },
+    {
+     "base_net": -0.01,
+     "delta": null,
+     "pass_n": 0,
+     "pass_net": null,
+     "session": "2026-11-06"
+    },
+    {
+     "base_net": -0.01,
+     "delta": null,
+     "pass_n": 0,
+     "pass_net": null,
+     "session": "2026-11-09"
+    }
+   ],
+   "expanding_delta_positive": [
+    0,
+    6
+   ],
+   "flags": [
+    "LOW_SAMPLE"
+   ],
+   "forward": {
+    "base": {
+     "gross": null,
+     "mae": null,
+     "mfe": null,
+     "n": 0,
+     "net": null,
+     "win_pct": null
+    },
+    "delta": null,
+    "pass": {
+     "gross": null,
+     "mae": null,
+     "mfe": null,
+     "n": 0,
+     "net": null,
+     "win_pct": null
+    },
+    "sessions": 0,
+    "since": "2026-11-23"
+   },
+   "id": "LONG_VWAP_ABOVE_1_5",
+   "label": "Long > 1.5% above day VWAP",
+   "late": {
+    "base": {
+     "gross": 0.15,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 12,
+     "net": -0.01,
+     "win_pct": 50.0
+    },
+    "delta": null,
+    "pass": {
+     "gross": null,
+     "mae": null,
+     "mfe": null,
+     "n": 0,
+     "net": null,
+     "win_pct": null
+    }
+   },
+   "note": null,
+   "sessions": 6,
+   "split": {
+    "early": [
+     "2026-11-02",
+     "2026-11-04"
+    ],
+    "late": [
+     "2026-11-05",
+     "2026-11-09"
+    ]
+   },
+   "status": "INSUFFICIENT",
+   "study_split": {
+    "cut": "2026-11-11",
+    "early_delta": null,
+    "holds": null,
+    "late_delta": null
+   },
+   "unevaluable": 0,
+   "universe": "native_long"
+  },
+  {
+   "all": {
+    "base": {
+     "gross": 1.0,
+     "mae": -0.4,
+     "mfe": 1.2,
+     "n": 6,
+     "net": 0.84,
+     "win_pct": 100.0
+    },
+    "delta": null,
+    "pass": {
+     "gross": null,
+     "mae": null,
+     "mfe": null,
+     "n": 0,
+     "net": null,
+     "win_pct": null
+    }
+   },
+   "early": {
+    "base": {
+     "gross": 1.0,
+     "mae": -0.4,
+     "mfe": 1.2,
+     "n": 3,
+     "net": 0.84,
+     "win_pct": 100.0
+    },
+    "delta": null,
+    "pass": {
+     "gross": null,
+     "mae": null,
+     "mfe": null,
+     "n": 0,
+     "net": null,
+     "win_pct": null
+    }
+   },
+   "expanding": [
+    {
+     "base_net": 0.84,
+     "delta": null,
+     "pass_n": 0,
+     "pass_net": null,
+     "session": "2026-11-02"
+    },
+    {
+     "base_net": 0.84,
+     "delta": null,
+     "pass_n": 0,
+     "pass_net": null,
+     "session": "2026-11-03"
+    },
+    {
+     "base_net": 0.84,
+     "delta": null,
+     "pass_n": 0,
+     "pass_net": null,
+     "session": "2026-11-04"
+    },
+    {
+     "base_net": 0.84,
+     "delta": null,
+     "pass_n": 0,
+     "pass_net": null,
+     "session": "2026-11-05"
+    },
+    {
+     "base_net": 0.84,
+     "delta": null,
+     "pass_n": 0,
+     "pass_net": null,
+     "session": "2026-11-06"
+    },
+    {
+     "base_net": 0.84,
+     "delta": null,
+     "pass_n": 0,
+     "pass_net": null,
+     "session": "2026-11-09"
+    }
+   ],
+   "expanding_delta_positive": [
+    0,
+    6
+   ],
+   "flags": [
+    "LOW_SAMPLE"
+   ],
+   "forward": {
+    "base": {
+     "gross": null,
+     "mae": null,
+     "mfe": null,
+     "n": 0,
+     "net": null,
+     "win_pct": null
+    },
+    "delta": null,
+    "pass": {
+     "gross": null,
+     "mae": null,
+     "mfe": null,
+     "n": 0,
+     "net": null,
+     "win_pct": null
+    },
+    "sessions": 0,
+    "since": "2026-11-23"
+   },
+   "id": "CORE_IL_SKIP_10_00_10_59",
+   "label": "Core intraday long outside 10:00-10:59",
+   "late": {
+    "base": {
+     "gross": 1.0,
+     "mae": -0.4,
+     "mfe": 1.2,
+     "n": 3,
+     "net": 0.84,
+     "win_pct": 100.0
+    },
+    "delta": null,
+    "pass": {
+     "gross": null,
+     "mae": null,
+     "mfe": null,
+     "n": 0,
+     "net": null,
+     "win_pct": null
+    }
+   },
+   "note": null,
+   "sessions": 6,
+   "split": {
+    "early": [
+     "2026-11-02",
+     "2026-11-04"
+    ],
+    "late": [
+     "2026-11-05",
+     "2026-11-09"
+    ]
+   },
+   "status": "INSUFFICIENT",
+   "study_split": {
+    "cut": "2026-11-11",
+    "early_delta": null,
+    "holds": null,
+    "late_delta": null
+   },
+   "unevaluable": 0,
+   "universe": "core_intraday_long"
+  },
+  {
+   "all": {
+    "base": {
+     "gross": -1.0,
+     "mae": -0.4,
+     "mfe": 1.2,
+     "n": 6,
+     "net": -1.16,
+     "win_pct": 0.0
+    },
+    "delta": 0.0,
+    "pass": {
+     "gross": -1.0,
+     "mae": -0.4,
+     "mfe": 1.2,
+     "n": 3,
+     "net": -1.16,
+     "win_pct": 0.0
+    }
+   },
+   "early": {
+    "base": {
+     "gross": -1.0,
+     "mae": -0.4,
+     "mfe": 1.2,
+     "n": 3,
+     "net": -1.16,
+     "win_pct": 0.0
+    },
+    "delta": 0.0,
+    "pass": {
+     "gross": -1.0,
+     "mae": -0.4,
+     "mfe": 1.2,
+     "n": 1,
+     "net": -1.16,
+     "win_pct": 0.0
+    }
+   },
+   "expanding": [
+    {
+     "base_net": -1.16,
+     "delta": null,
+     "pass_n": 0,
+     "pass_net": null,
+     "session": "2026-11-02"
+    },
+    {
+     "base_net": -1.16,
+     "delta": 0.0,
+     "pass_n": 1,
+     "pass_net": -1.16,
+     "session": "2026-11-03"
+    },
+    {
+     "base_net": -1.16,
+     "delta": 0.0,
+     "pass_n": 1,
+     "pass_net": -1.16,
+     "session": "2026-11-04"
+    },
+    {
+     "base_net": -1.16,
+     "delta": 0.0,
+     "pass_n": 2,
+     "pass_net": -1.16,
+     "session": "2026-11-05"
+    },
+    {
+     "base_net": -1.16,
+     "delta": 0.0,
+     "pass_n": 2,
+     "pass_net": -1.16,
+     "session": "2026-11-06"
+    },
+    {
+     "base_net": -1.16,
+     "delta": 0.0,
+     "pass_n": 3,
+     "pass_net": -1.16,
+     "session": "2026-11-09"
+    }
+   ],
+   "expanding_delta_positive": [
+    0,
+    6
+   ],
+   "flags": [
+    "LOW_SAMPLE"
+   ],
+   "forward": {
+    "base": {
+     "gross": null,
+     "mae": null,
+     "mfe": null,
+     "n": 0,
+     "net": null,
+     "win_pct": null
+    },
+    "delta": null,
+    "pass": {
+     "gross": null,
+     "mae": null,
+     "mfe": null,
+     "n": 0,
+     "net": null,
+     "win_pct": null
+    },
+    "sessions": 0,
+    "since": "2026-11-23"
+   },
+   "id": "CORE_IS_MARKET_WITH",
+   "label": "Core short when the median stock is already down > 0.15% at entry",
+   "late": {
+    "base": {
+     "gross": -1.0,
+     "mae": -0.4,
+     "mfe": 1.2,
+     "n": 3,
+     "net": -1.16,
+     "win_pct": 0.0
+    },
+    "delta": 0.0,
+    "pass": {
+     "gross": -1.0,
+     "mae": -0.4,
+     "mfe": 1.2,
+     "n": 2,
+     "net": -1.16,
+     "win_pct": 0.0
+    }
+   },
+   "note": null,
+   "sessions": 6,
+   "split": {
+    "early": [
+     "2026-11-02",
+     "2026-11-04"
+    ],
+    "late": [
+     "2026-11-05",
+     "2026-11-09"
+    ]
+   },
+   "status": "FAILS_BOTH_HALVES",
+   "study_split": {
+    "cut": "2026-11-11",
+    "early_delta": 0.0,
+    "holds": null,
+    "late_delta": null
+   },
+   "unevaluable": 0,
+   "universe": "core_intraday_short"
+  }
+ ],
+ "freeze": "2026-11-23",
+ "gates": {
+  "down_week_basis": "sum of daily median-stock open->close % (universe proxy, not NIFTY)",
+  "down_week_proxy": {},
+  "first": null,
+  "forward_sessions": 0,
+  "freeze": "2026-11-23",
+  "has_down_week_proxy": false,
+  "last": null,
+  "review_10": {
+   "done": 0,
+   "of": 10,
+   "reached": false,
+   "remaining": 10
+  },
+  "walk_forward_18": {
+   "done": 0,
+   "of": 18,
+   "reached": false,
+   "remaining": 18
+  }
+ },
+ "identity": {
+  "core_v1_1": "59f0ef2711600e2b",
+  "exit_sprint_config": "baacd3b0b5c26607"
+ },
+ "long_context": {
+  "note": "hindsight regime; context only, never a live filter",
+  "regime": {
+   "down day": {
+    "all": {
+     "gross": 0.15,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 12,
+     "net": -0.01,
+     "win_pct": 50.0
+    },
+    "early": {
+     "gross": 0.15,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 4,
+     "net": -0.01,
+     "win_pct": 50.0
+    },
+    "late": {
+     "gross": 0.15,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 8,
+     "net": -0.01,
+     "win_pct": 50.0
+    },
+    "sessions": 3,
+    "split": [
+     "2026-11-03",
+     "2026-11-05"
+    ]
+   },
+   "up day": {
+    "all": {
+     "gross": 0.15,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 12,
+     "net": -0.01,
+     "win_pct": 50.0
+    },
+    "early": {
+     "gross": 0.15,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 4,
+     "net": -0.01,
+     "win_pct": 50.0
+    },
+    "late": {
+     "gross": 0.15,
+     "mae": -0.3,
+     "mfe": 0.8,
+     "n": 8,
+     "net": -0.01,
+     "win_pct": 50.0
+    },
+    "sessions": 3,
+    "split": [
+     "2026-11-02",
+     "2026-11-04"
+    ]
+   }
+  }
+ },
+ "low_sample_n": 30,
+ "market_proxy": {
+  "basis": "median % change since 09:15 open across universe 1m bars",
+  "min_names": 2
+ },
+ "through": "2026-11-09",
+ "universes": {
+  "core_delivery_long": {
+   "all": {
+    "gross": 1.0,
+    "mae": -0.4,
+    "mfe": 1.2,
+    "n": 6,
+    "net": 0.41,
+    "win_pct": 100.0
+   },
+   "early": {
+    "gross": 1.0,
+    "mae": -0.4,
+    "mfe": 1.2,
+    "n": 3,
+    "net": 0.41,
+    "win_pct": 100.0
+   },
+   "late": {
+    "gross": 1.0,
+    "mae": -0.4,
+    "mfe": 1.2,
+    "n": 3,
+    "net": 0.41,
+    "win_pct": 100.0
+   },
+   "sessions": 6,
+   "split": [
+    "2026-11-04",
+    "2026-11-05"
+   ],
+   "trades": 6
+  },
+  "core_intraday_long": {
+   "all": {
+    "gross": 1.0,
+    "mae": -0.4,
+    "mfe": 1.2,
+    "n": 6,
+    "net": 0.84,
+    "win_pct": 100.0
+   },
+   "early": {
+    "gross": 1.0,
+    "mae": -0.4,
+    "mfe": 1.2,
+    "n": 3,
+    "net": 0.84,
+    "win_pct": 100.0
+   },
+   "late": {
+    "gross": 1.0,
+    "mae": -0.4,
+    "mfe": 1.2,
+    "n": 3,
+    "net": 0.84,
+    "win_pct": 100.0
+   },
+   "sessions": 6,
+   "split": [
+    "2026-11-04",
+    "2026-11-05"
+   ],
+   "trades": 6
+  },
+  "core_intraday_short": {
+   "all": {
+    "gross": -1.0,
+    "mae": -0.4,
+    "mfe": 1.2,
+    "n": 6,
+    "net": -1.16,
+    "win_pct": 0.0
+   },
+   "early": {
+    "gross": -1.0,
+    "mae": -0.4,
+    "mfe": 1.2,
+    "n": 3,
+    "net": -1.16,
+    "win_pct": 0.0
+   },
+   "late": {
+    "gross": -1.0,
+    "mae": -0.4,
+    "mfe": 1.2,
+    "n": 3,
+    "net": -1.16,
+    "win_pct": 0.0
+   },
+   "sessions": 6,
+   "split": [
+    "2026-11-04",
+    "2026-11-05"
+   ],
+   "trades": 6
+  },
+  "native_long": {
+   "all": {
+    "gross": 0.15,
+    "mae": -0.3,
+    "mfe": 0.8,
+    "n": 24,
+    "net": -0.01,
+    "win_pct": 50.0
+   },
+   "early": {
+    "gross": 0.15,
+    "mae": -0.3,
+    "mfe": 0.8,
+    "n": 12,
+    "net": -0.01,
+    "win_pct": 50.0
+   },
+   "late": {
+    "gross": 0.15,
+    "mae": -0.3,
+    "mfe": 0.8,
+    "n": 12,
+    "net": -0.01,
+    "win_pct": 50.0
+   },
+   "sessions": 6,
+   "split": [
+    "2026-11-04",
+    "2026-11-05"
+   ],
+   "trades": 24
+  },
+  "native_short": {
+   "all": {
+    "gross": 0.15,
+    "mae": -0.3,
+    "mfe": 0.8,
+    "n": 24,
+    "net": -0.01,
+    "win_pct": 50.0
+   },
+   "early": {
+    "gross": 0.15,
+    "mae": -0.3,
+    "mfe": 0.8,
+    "n": 12,
+    "net": -0.01,
+    "win_pct": 50.0
+   },
+   "late": {
+    "gross": 0.15,
+    "mae": -0.3,
+    "mfe": 0.8,
+    "n": 12,
+    "net": -0.01,
+    "win_pct": 50.0
+   },
+   "sessions": 6,
+   "split": [
+    "2026-11-04",
+    "2026-11-05"
+   ],
+   "trades": 24
+  }
+ }
+}

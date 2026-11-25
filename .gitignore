@@ -1,0 +1,16 @@
+.env
+*.env
+!*.env.example
+secrets.env
+data/
+**/data/
+*.sqlite3*
+*.db
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+web/vendor/
+vendor/
+.DS_Store

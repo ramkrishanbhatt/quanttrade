@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "QuantTrade Local Capture Test",
+  "version": "0.1.0",
+  "description": "Captures visible Chartink or Axis Direct page evidence to a local Python receiver.",
+  "permissions": ["activeTab", "scripting"],
+  "host_permissions": [
+    "https://chartink.com/*",
+    "https://invest.axisdirect.in/*",
+    "http://127.0.0.1:8765/*"
+  ],
+  "action": {
+    "default_title": "Capture this page",
+    "default_popup": "popup.html"
+  }
+}

@@ -1,0 +1,31 @@
+# QuantTrade Chartink app: track code, rules, tests and docs only.
+# Operational data (ledgers, captures, evidence) must never enter git.
+*.sqlite3
+*.sqlite3-*
+*.db
+*.lock
+*.heartbeat.json
+archive/
+snapshots/
+backups/
+output/
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+*.bak
+*.bak-*
+*.zip
+# runtime/generated state
+latest_quanttrade_report.json
+latest_quanttrade_report.md
+latest_browser_capture.md
+mast_weekly_view.json
+rule_lab_report.json
+# secrets (none present today; keep them out forever)
+.env
+.env.*
+*token*.json
+*secret*
+# local tool settings
+.claude/

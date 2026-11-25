@@ -1,0 +1,69 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QuantTrade Next · Rule Lab</title>
+<style>
+:root{--bg:#0b0f17;--panel:#141a26;--line:#1e2a3e;--text:#dfe6f3;--mute:#8593b0;--ok:#00e090;--warn:#f5c46b;--bad:#ff6578}
+body{margin:0;padding:16px;background:var(--bg);color:var(--text);font:13px system-ui,-apple-system,sans-serif}
+h1{font-size:16px;margin:0} h2{font-size:13px;margin:18px 0 6px;color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
+a{color:#00c8bc} table{border-collapse:collapse;width:100%;background:var(--panel)} td,th{border:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:600} .warn{color:var(--warn)} .ok,.up{color:var(--ok)} .down{color:var(--bad)} .wrap{overflow-x:auto}
+#tabs button{background:#133649;color:#dff3ff;border:1px solid #38748c;padding:8px 12px;margin:4px 4px 0 0;cursor:pointer;border-radius:6px;font:inherit}
+#tabs button.selected{background:#116487} tr.closed{opacity:.65} pre{white-space:pre-wrap} small{color:var(--mute)} #status{color:var(--warn);margin:8px 0}
+</style></head><body>
+<h1>◆ Intraday Rule Lab · Upstox native</h1>
+<p class="warn">Independent entries and trails for each rule on Upstox completed-minute columns. Research only · no orders · no automatic promotion. <a href="/">desk</a></p>
+<div id="status">Loading…</div><div id="tabs"></div><main id="content"></main>
+<section id="ledgers" hidden>
+<h2>Configurations</h2><div class="wrap"><table id="cfg"></table></div>
+<h2>Main vs challengers (same sessions, same observations)</h2><div class="wrap"><table id="pairs"></table></div>
+<h2>Versioned proposals (rules/proposals/*.json · never auto-applied)</h2><div class="wrap"><table id="props"></table></div>
+<h2>Active rulesets</h2><div class="wrap"><table id="rs"></table></div>
+<p id="assume"></p></section>
+<script src="/liquidity_capacity.js?v=liqcap-20261118"></script>
+<script>
+// 18 Nov: modelled whole-share liquidity ceiling for Rule Lab trials (LIQCAP_V1_RESEARCH, display only, cash excluded).
+// Trials carry no horizon metadata, so both windows are shown as HORIZON ? (never defaulted to intraday).
+const LQON=typeof LiqCap!=='undefined';
+if(LQON){try{LiqCap.configure({base:location.port==='8788'?'':'http://127.0.0.1:8788'});const st=document.createElement('style');st.textContent=LiqCap.CSS;document.head.appendChild(st);}catch(_){}}
+const LQB=t=>LQON?LiqCap.badge({symbol:t.symbol,side:t.side}):'—';
+let lqAt=0;
+function LQR(strats){if(!LQON||Date.now()-lqAt<30000)return;lqAt=Date.now();
+ const syms=(strats||[]).flatMap(s=>(s.trials||[]).map(t=>t.symbol));LiqCap.refresh(syms).then(()=>render()).catch(()=>{});}
+const e=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pc=v=>v===null||v===undefined?'—':(v>=0?'+':'')+Number(v).toFixed(2)+'%';
+const pct=x=>x==null?'—':`<span class="${x<0?'down':'up'}">${pc(x)}</span>`;
+const price=x=>x==null?'—':'₹'+Number(x).toFixed(2);
+const time=x=>x?new Date(x).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})+' IST':'—';
+let lab=null,selected='compare';
+function render(){
+ const fresh=lab&&lab.source_fresh&&Date.now()-new Date(lab.captured_at).getTime()<=180000;
+ document.getElementById('status').textContent=lab?`Session ${lab.session} · Upstox columns ${time(lab.captured_at)} · ${fresh?'Fresh':'STALE / outside session or Rule Lab process not running — no new calls'}`:'Native Rule Lab not running yet (start: python3 -B -m qtn.rule_lab_native)';
+ const strategies=lab?lab.strategies:[];
+ const choices=[['compare','Comparison'],...strategies.map(s=>[s.config.id,s.config.name]),['ledgers','Ledgers & rulesets']];
+ document.getElementById('tabs').innerHTML=choices.map(([id,n])=>`<button data-id="${e(id)}" class="${id===selected?'selected':''}">${e(n)}</button>`).join('');
+ document.querySelectorAll('#tabs [data-id]').forEach(b=>b.onclick=()=>{selected=b.dataset.id;render()});
+ const target=document.getElementById('content');
+ document.getElementById('ledgers').hidden=selected!=='ledgers';
+ if(selected==='ledgers'){target.innerHTML='';return}
+ if(selected==='compare'){
+  target.innerHTML=`<h2>Same-session experiment comparison</h2><div class="wrap"><table><tr><th>Rule / version</th><th>Side</th><th>Calls</th><th>Open</th><th>Closed</th><th>Wins / losses / flat</th><th>Closed positive rate</th><th>Mean closed return</th><th>+1% observed</th></tr>${strategies.map(s=>`<tr><td>${e(s.config.name)}<br><small>${e(s.hash)}</small></td><td>${e(s.config.side)}</td><td>${s.calls}</td><td>${s.calls-s.closed}</td><td>${s.closed}</td><td>${s.wins} / ${s.losses} / ${s.flats}</td><td>${pct(s.win_rate)}</td><td>${pct(s.mean_closed_pct)}</td><td>${s.protected} / ${s.calls}</td></tr>`).join('')||'<tr><td colspan="9">No rules loaded.</td></tr>'}</table></div><p><small>Rate denominator: closed observations only. Open and stale trials are not losses or wins. Returns are before costs and are not portfolio returns. +1% observed means profit-protection reached, not profit booked.</small></p><p><small>${e(lab?lab.note:'')}</small></p>`;
+  return;
+ }
+ const s=strategies.find(s=>s.config.id===selected);if(!s)return;
+ const rows=[...s.trials].sort((a,b)=>(a.state!=='OPEN')-(b.state!=='OPEN')||b.since_call-a.since_call);
+ target.innerHTML=`<h2>${e(s.config.name)} · ${s.calls} calls</h2><p><small>Fixed call price = observed Upstox LTP at the completed minute. No fill is assumed. Trail = directional 15m VWAP, never loosened; breakeven after +1%.</small></p><div class="wrap"><table><tr><th>Symbol / side</th><th>Call time</th><th>Fixed entry</th><th>Last observed LTP</th><th>Tightest trail</th><th>Since call / frozen exit</th><th>MFE / MAE</th><th>State</th><th>Protection / gaps</th><th title="Modelled whole-share liquidity ceiling, research only, cash excluded, not a fill">LIQ (modelled)</th></tr>${rows.map(t=>`<tr class="${t.state==='OPEN'?'':'closed'}"><td>◆ ${e(t.symbol)} ${e(t.side)}</td><td>${time(t.call_time)}</td><td>${price(t.entry)}</td><td>${price(t.ltp)}<br><small>${time(t.last_time)}</small></td><td class="down">${price(t.stop)}</td><td>${pct(t.result_pct??t.since_call)}</td><td>${pct(t.mfe)} / ${pct(t.mae)}</td><td>${e(t.state)}${t.stale?' · STALE':''}</td><td>${t.profit_protection_reached?'Reached +1%':'Not observed'} / ${t.gaps}</td><td>${LQB(t)}</td></tr>`).join('')||'<tr><td colspan="10">No qualifying forward calls yet. Zero is a valid result; historical calls are not invented.</td></tr>'}</table></div><details><summary>Exact AND / OR rules and Upstox differences</summary><pre>${e(JSON.stringify(s.config,null,2))}</pre></details>`;
+}
+function ledgers(d){
+ const c=Object.entries(d.configs||{});
+ document.getElementById('cfg').innerHTML='<tr><th>Config</th><th>Role</th><th>Sessions</th><th>Complete valuations</th><th>Positions</th><th>Entry value ₹</th><th>Gross booked</th><th>Net of modeled costs</th></tr>'+(c.map(([k,v])=>`<tr><td>${e(k)}<br><small>${e(v.rules_version)}</small></td><td>${e(v.role)}</td><td>${v.sessions}</td><td>${v.complete_valuation_sessions}</td><td>${v.positions}</td><td>${e(v.total_entry_value)}</td><td>${pc(v.booked_return_on_entry_value_gross_pct)}</td><td>${pc(v.booked_return_net_modeled_pct)}</td></tr>`).join('')||'<tr><td colspan="8">No live (upstox) sessions recorded yet.</td></tr>');
+ document.getElementById('pairs').innerHTML='<tr><th>Main</th><th>Challenger</th><th>Comparable sessions</th><th>Review gate</th><th>Walk-forward gate</th></tr>'+((d.main_vs_shadow||[]).map(p=>`<tr><td>${e(p.main)}</td><td>${e(p.shadow)}</td><td>${p.comparable_sessions}</td><td>${e(p.review_gate)}</td><td>${e(p.walk_forward_gate)}</td></tr>`).join('')||'<tr><td colspan="5">No comparable sessions yet.</td></tr>');
+ document.getElementById('props').innerHTML='<tr><th>File</th><th>Status</th><th>Title</th><th>Parent config</th><th>Change</th></tr>'+((d.proposals||[]).map(p=>`<tr><td>${e(p.file)}</td><td>${e(p.status)}</td><td>${e(p.title)}</td><td>${e(p.parent_config)}</td><td>${e(JSON.stringify(p.change))}</td></tr>`).join('')||'<tr><td colspan="5">No proposals.</td></tr>');
+ document.getElementById('rs').innerHTML='<tr><th>Ruleset</th><th>Role</th><th>Version</th><th>Differences from parent</th></tr>'+(d.rulesets||[]).map(r=>`<tr><td>${e(r.id)}</td><td>${e(r.role)}</td><td>${e(r.version)}</td><td>${(r.changes||[]).map(e).join('<br>')}</td></tr>`).join('');
+ document.getElementById('assume').textContent=(d.assumptions||'')+' '+(d.promotion||'');
+}
+async function refresh(){
+ try{const r=await fetch('/rule_lab_native_report.json?t='+Date.now());lab=r.ok?await r.json():null}catch(x){lab=null}
+ render();if(lab)LQR(lab.strategies);
+}
+fetch('/rule_lab_report.json').then(r=>r.json()).then(ledgers).catch(x=>document.getElementById('ledgers').insertAdjacentHTML('beforeend','<p class="warn">Ledger summary unavailable: '+e(x.message)+'</p>'));
+refresh();setInterval(refresh,30000);
+</script></body></html>

@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QuantTrade AI | Intraday Rule Lab</title>
+<style>body{background:#061923;color:#deeff8;font:15px system-ui;margin:28px}a{color:#63d7ff}h1{font-size:26px}button{background:#133649;color:#dff3ff;border:1px solid #38748c;padding:12px;margin:5px;cursor:pointer;border-radius:8px}button.selected{background:#116487}.panel{background:#102b3b;padding:20px;border-radius:12px;margin:18px 0;overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{padding:12px;text-align:left;border-bottom:1px solid #294657}th{color:#9eb8c8}.up{color:#33e89c}.down{color:#ff6578}.muted{color:#a4bbc7}pre{white-space:pre-wrap}select{padding:8px;background:#163d50;color:white}.closed{opacity:.65}.diamond{color:#79e1ff}summary{cursor:pointer}#status{color:#ffce67}</style>
+<a href="/">← Opportunity Radar</a><h1><span class="diamond">◆</span> Intraday Rule Lab</h1>
+<p class="muted">Independent entries and trails for each rule. Research only · no orders · no automatic winner promotion.</p>
+<div id="status">Loading captured evidence…</div><div id="tabs"></div><main id="content"></main>
+<script src="/liquidity_capacity.js?v=liqcap-20261118"></script>
+<script>
+// 18 Nov: modelled whole-share liquidity ceiling for Rule Lab trials (LIQCAP_V1_RESEARCH, display only, cash excluded).
+// Trials carry no horizon metadata, so both windows are shown as HORIZON ? (never defaulted to intraday).
+const LQON=typeof LiqCap!=='undefined';
+if(LQON){try{LiqCap.configure({base:location.port==='8788'?'':'http://127.0.0.1:8788'});const st=document.createElement('style');st.textContent=LiqCap.CSS;document.head.appendChild(st);}catch(_){}}
+const LQB=t=>LQON?LiqCap.badge({symbol:t.symbol,side:t.side}):'—';
+let lqAt=0;
+function LQR(strats){if(!LQON||Date.now()-lqAt<30000)return;lqAt=Date.now();
+ const syms=(strats||[]).flatMap(s=>(s.trials||[]).map(t=>t.symbol));LiqCap.refresh(syms).then(()=>render()).catch(()=>{});}
+let report,selected='compare';
+const esc=x=>String(x??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct=x=>x==null?'—':`<span class="${x<0?'down':'up'}">${x>=0?'+':''}${x.toFixed(2)}%</span>`;
+const price=x=>x==null?'—':'₹'+Number(x).toFixed(2);
+const time=x=>x?new Date(x).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})+' IST':'—';
+function render(){
+ const fresh=report.source_fresh && Date.now()-new Date(report.captured_at).getTime()<=180000;
+ document.querySelector('#status').textContent=`Session ${report.session} · Capture ${time(report.captured_at)} · ${fresh?'Fresh at evaluation':'STALE / outside eligible session — no new calls'}`;
+ const choices=[['compare','Comparison'],...report.strategies.map(s=>[s.config.id,s.config.name])];
+ document.querySelector('#tabs').innerHTML=choices.map(([id,name])=>`<button data-id="${esc(id)}" class="${id===selected?'selected':''}">${esc(name)}</button>`).join('');
+ document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{selected=b.dataset.id;render()});
+ const target=document.querySelector('#content');
+ if(selected==='compare'){
+ target.innerHTML=`<section class="panel"><h2>Same-session experiment comparison</h2><table><thead><tr><th>Rule / version</th><th>Calls</th><th>Open</th><th>Closed</th><th>Wins / losses / flat</th><th>Closed positive rate</th><th>Mean closed return</th><th>+1% observed</th></tr></thead><tbody>${report.strategies.map(s=>`<tr><td>${esc(s.config.name)}<br><small>${esc(s.hash)}</small></td><td>${s.calls}</td><td>${s.calls-s.closed}</td><td>${s.closed}</td><td>${s.wins} / ${s.losses} / ${s.flats}</td><td>${pct(s.win_rate)}</td><td>${pct(s.mean_closed_pct)}</td><td>${s.protected} / ${s.calls}</td></tr>`).join('')}</tbody></table><p class="muted">Rate denominator: closed observations only. Open and stale trials are not losses or wins. Returns are before costs and are not portfolio returns. +1% observed means profit-protection reached, not profit booked.</p></section><section class="panel"><h2>Testing discipline</h2><p>${esc(report.note)}</p><p>These are four unvalidated hypotheses, not four proven algorithms. Compare on several common sessions, include costs and missing-data rates, and hold out later sessions. Keep existing rules unchanged until review: at least 10 comparable sessions; 18-session walk-forward evidence before automated execution discussion.</p><p>Custom experiments: copy a rules_*.json in the rule_lab folder, give it a unique id/name, edit its all/any comparisons, and validate before enabling. Every configuration change creates a separate hash and trial history.</p></section>`;
+ }else{
+ const s=report.strategies.find(s=>s.config.id===selected);if(!s)return;
+ const rows=[...s.trials].sort((a,b)=>(a.state!=='OPEN')-(b.state!=='OPEN')||b.since_call-a.since_call);
+ target.innerHTML=`<section class="panel"><h2>${esc(s.config.name)} · ${s.calls} retained calls</h2><p>Fixed call price = entry range [call LTP, call LTP]. No fill is assumed. All timestamps IST.</p><table><thead><tr><th>Symbol / side</th><th>Call time</th><th>Fixed entry</th><th>Last observed LTP</th><th>Tightest trail</th><th>Since call / frozen exit</th><th>MFE / MAE</th><th>State</th><th>Protection / gaps</th><th title="Modelled whole-share liquidity ceiling, research only, cash excluded, not a fill">LIQ (modelled)</th></tr></thead><tbody>${rows.map(t=>`<tr class="${t.state==='OPEN'?'':'closed'}"><td>◆ ${esc(t.symbol)} ${esc(t.side)}</td><td>${time(t.call_time)}</td><td>${price(t.entry)}</td><td>${price(t.ltp)}<br><small>${time(t.last_time)}</small></td><td class="down">${price(t.stop)}</td><td>${pct(t.result_pct??t.since_call)}</td><td>${pct(t.mfe)} / ${pct(t.mae)}</td><td>${esc(t.state)}${t.stale?' · STALE':''}</td><td>${t.profit_protection_reached?'Reached +1%':'Not observed'} / ${t.gaps}</td><td>${LQB(t)}</td></tr>`).join('')||'<tr><td colspan="10">No qualifying forward calls yet. Zero is a valid result; historical calls are not invented.</td></tr>'}</tbody></table><details><summary>Exact AND / OR rules and notes</summary><pre>${esc(JSON.stringify(s.config,null,2))}</pre></details></section>`;
+ }
+}
+async function refresh(){try{const r=await fetch('/rule_lab_report.json?t='+Date.now());if(!r.ok)throw Error('Rule Lab awaits the next engine evaluation.');report=await r.json();render();LQR(report.strategies)}catch(e){document.querySelector('#status').textContent=e.message}}
+refresh();setInterval(refresh,30000);
+</script></html>

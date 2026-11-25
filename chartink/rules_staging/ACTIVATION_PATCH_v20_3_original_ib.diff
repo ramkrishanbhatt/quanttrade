@@ -1,0 +1,21 @@
+--- alert_first_strategy.py	2026-10-21 18:40:39
++++ alert_first_strategy.py	2026-10-22 11:21:54
+@@ -118,6 +118,8 @@
+     for end,families in sorted(by.items()):
+         primary=families&(bull if side=='long' else bear)
+         supported=side=='short' and policy['allow_top_loser_support_path'] and bool(primary) and 'TOP LOSER DETECTOR' in families
++        required=(policy.get('required_any_primary') or {}).get(side)
++        if required and not (primary&set(required)):continue  # staged v20.3 shadows only: e.g. original technical IB must be present
+         if len(credits(primary,policy))>=2 or supported:
+             conflict=bool(families&bear) if side=='long' else len(families&bull)>=2
+             valid.append(dict(bucket=end,families=sorted(families),primary=sorted(primary),primary_count=len(primary),support_path=supported and len(primary)<2,conflict=conflict))
+--- quanttrade_playwright.py	2026-10-19 19:12:45
++++ quanttrade_playwright.py	2026-10-22 11:21:54
+@@ -62,6 +62,7 @@
+ SCANNER_NAMES = (
+     "EARLY MOMENTUM DISCOVERY",
+     "INSTITUTIONAL BUYING DETECTOR",
++    "INSTITUTIONAL BUYING DETECTOR (ORIGINAL)",   # owner-recreated 2026-08-21 technical scanner (v20.3 shadow input)
+     "SHORT EXIT (COVER EXIT)",
+     "SCANNER GROUP A — FRESH WEEKLY BULL CROSS",
+     "TOP GAINER DETECTOR",

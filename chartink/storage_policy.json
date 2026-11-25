@@ -1,0 +1,40 @@
+{
+  "policy_version": "storage-2026-11-19.1",
+  "kind": "OPERATIONAL storage policy. Not a trading rule: never read by admission/exit logic and never part of a rules hash.",
+  "session_ist": {
+    "start": "09:15",
+    "end": "15:30",
+    "grace_minutes": 5
+  },
+  "disk": {
+    "warn_free_gb": 20,
+    "critical_free_gb": 10,
+    "check_interval_s": 60,
+    "note": "checked on every poll (repeat and off-session included). warn: rows still written, incident recorded. critical: a new decision state writes no payload row and no evidence_log_runs row; in-place repeat counting, usage counters and one incident row per kind continue. Essential tables are never suppressed at any level."
+  },
+  "tables": {
+    "architecture_evaluations": {
+      "derived_payload_budget_mb_per_session": 400,
+      "metadata_budget_runs_per_session": 200000,
+      "volatile_keys": [
+        "technical",
+        "ltp",
+        "assessment.alert_coverage.alert_captured_at",
+        "columns.executed_ratio",
+        "columns.volume_ratio"
+      ],
+      "note": "Per-poll evaluation payloads. technical/ltp duplicate dashboard_row_history, which is kept in full."
+    },
+    "admission_funnel": {
+      "derived_payload_budget_mb_per_session": 150,
+      "metadata_budget_runs_per_session": 200000,
+      "volatile_keys": ["detail.cover_alert_veto_evidence.decision_cutoff_utc", "detail.cover_alert_veto_evidence.run_clock"],
+      "note": "Per-poll admission stage results. Blocker counts now count decision states, not polls. storage-2026-11-19.1: only COVER-ALERT-VETO-V1's per-run clock fields (decision cutoff; run_clock = evaluation time, cover age, newest source read and lags, view size) are volatile, so an unchanged variant decision repeats instead of consuming the shared per-session budget; the first row of each decision run keeps them in full. Absent keys (every other version) fingerprint exactly as before."
+    }
+  },
+  "retention": {
+    "derived_sessions_to_keep": null,
+    "note": "null = keep everything. prune_derived() is dry-run by default and is never called automatically; deleting evidence needs owner approval."
+  },
+  "bounds_note": "derived_payload_budget_mb_per_session bounds only the payload bytes of governed derived rows; metadata_budget_runs_per_session bounds evidence_log_runs rows (~250 B each incl. index). Neither bounds the DB file (essential tables, indexes, page overhead) or the -wal file; those sizes are reported separately by evidence_status()."
+}

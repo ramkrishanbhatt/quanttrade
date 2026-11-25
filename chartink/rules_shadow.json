@@ -1,0 +1,298 @@
+{
+  "version": "personal-alert-first-v20.1-SHADOW-2026-10-16-wider-entry-safety",
+  "strategy_engine": "alert_first_v19",
+  "effective_from_session": "2026-10-16",
+  "purpose": "v20.0 UNVALIDATED. Three-layer Diamond confluence (Structure: LTP > daily VWAP and 15m VWAP [daily only before ignore_15m_before_ist]; Flow: 5m executed buy/sell ratio >=1.3 long / <=0.7 short; Participation: same-bucket Volume Blast / Exhaustion alert), liquidity and cash-equity-only universe gates, wick-based stop/T2 simulation, cover-exit veto. Modern gates disabled (unvalidated). Simulation only; no orders.",
+  "architecture": {
+    "vwap_field": "15m vwap",
+    "atr_field": "15m avg true range",
+    "resistance_field": "prev 15m high",
+    "support_field": "prev 15m low",
+    "zone_atr_multiple": 0.3,
+    "stop_atr_multiple": 1.5,
+    "target_r_multiples": [
+      1.6,
+      3.4
+    ],
+    "maximum_stop_distance_pct": 3.5,
+    "maximum_trigger_extension_pct": 3,
+    "maximum_age_minutes": null,
+    "early_age_minutes": 30,
+    "profit_protection_pct": 1,
+    "time_exit_ist": "15:20",
+    "maximum_display_candidates": 5,
+    "score_is_probability": false,
+    "candle_completion": "SNAPSHOT_REFERENCE_UNVERIFIED",
+    "short_risk_formula": "Mirrored long formula: zone high=VWAP+0.3*ATR;stop=zone high+1.5*ATR",
+    "score_formula": "Explicit AND/OR groups; required technical gates fail early; weighted group score is not a probability",
+    "sequence": "Actual first captured family times, not an imposed order",
+    "unavailable_aliases": [
+      "OVERBOUGHT_SHORT",
+      "Sector Advances"
+    ],
+    "aliases": {
+      "TOP_EXHAUSTION_SHORT": "EXHAUSTION + SELLER DOMINANCE DETECTOR",
+      "LONG_EXIT": "RISK-OFF / LONG EXIT STATE"
+    },
+    "news_or_regime_override": false,
+    "quantity_field": "daily buy avg qty",
+    "quantity_basis": "Exact captured average daily buy quantity; no capital or stop dependency",
+    "discovery_age_policy": "Retain earlier valid same-bucket discovery on the watchlist for live reassessment; new calls require a confluence within maximum_entry_confluence_age_minutes",
+    "lifecycle": {
+      "stages": [
+        "DISCOVERY",
+        "ENTRY READY",
+        "ACTIVE",
+        "TRAIL SL",
+        "EXIT"
+      ],
+      "DISCOVERY": "First completed-bucket alert confluence (primary families) is recorded; candidate is on the watchlist and never an execution signal.",
+      "ENTRY READY": "Structure plus any two optional groups AND all required modern gates pass, history coverage is verified, entry safety passes and the confluence is within maximum_entry_confluence_age_minutes. An immutable call is created.",
+      "ACTIVE": "Call is open at the captured entry LTP with initial stop (zone + 1.5 ATR from VWAP) and targets T1 1.6R / T2 3.4R. Simulated tracking only unless broker execution is separately approved.",
+      "TRAIL SL": "After profit_protection_pct is reached or T1 is hit the stop only ever moves in the trade's favour; every trail change is appended to trailing_history.",
+      "EXIT": "Trail/stop hit, T2 reached, opposing exit-family alert (long_exit_families / short_exit_families), or time_exit_ist. Signal return is frozen; broker fill is never inferred.",
+      "transitions": "DISCOVERY -> ENTRY READY -> ACTIVE -> TRAIL SL -> EXIT; a weakened confirmation moves an open call to WATCH, never silently back to ENTRY READY."
+    },
+    "architecture_notes": "v19.12 extends the v19.11 data model; no existing key was renamed or removed. New keys: architecture.lifecycle, modern_gates, delta_update, eod_pattern_report.",
+    "wick_exits": true,
+    "stop_slippage_pct": 0.05,
+    "wick_capture_lag_seconds": 60
+  },
+  "long": {
+    "confluence": {
+      "all": [],
+      "any": [
+        "BREAKOUT DETECTOR",
+        "EARLY MOMENTUM DISCOVERY",
+        "INSTITUTIONAL BUYING DETECTOR",
+        "SWING ACCUMULATION BUILDER",
+        "VOLUME BLAST DETECTOR"
+      ],
+      "boosters": []
+    },
+    "hard_conflict_families": [
+      "RISK-OFF / LONG EXIT STATE"
+    ],
+    "exit_families": [
+      "RISK-OFF / LONG EXIT STATE"
+    ],
+    "last_new_call_ist": "14:00",
+    "max_daily_candidates": null
+  },
+  "short": {
+    "confluence": {
+      "all": [],
+      "any": [
+        "RISK-OFF / LONG EXIT STATE",
+        "EXHAUSTION + SELLER DOMINANCE DETECTOR"
+      ],
+      "boosters": []
+    },
+    "hard_conflict_families": [
+      "SHORT EXIT (COVER EXIT)"
+    ],
+    "exit_families": [
+      "SHORT EXIT (COVER EXIT)"
+    ],
+    "last_new_call_ist": "14:00",
+    "max_daily_candidates": null
+  },
+  "governance": {
+    "status": "UNVALIDATED_USER_REQUESTED_SNAPSHOT_MODEL",
+    "broker_execution": false,
+    "checkpoint_sessions": 5,
+    "comparable_sessions_before_promotion_review": 10,
+    "walkforward_sessions_before_execution_discussion": 18,
+    "separate_versioned_ledger": true,
+    "past_results_relabelled": false,
+    "carry_requires_separate_review": true
+  },
+  "column_filter": {
+    "long_minimum_ratio": 1.3,
+    "short_maximum_ratio": 0.7,
+    "minimum_volume_ratio": 1.5,
+    "long_participation_ratio": 2,
+    "fundamental": {
+      "mode": "annotation",
+      "minimum_roce": 15,
+      "maximum_debt_equity": 1
+    },
+    "missing_required_technicals": "FAIL",
+    "ratio_source": "5m executed buy quantity / executed sell quantity; zero denominator UNKNOWN"
+  },
+  "catalyst_filter": {
+    "mode": "contrary_material_veto",
+    "expiry_hours": 24,
+    "missing_news": "UNKNOWN_NO_OVERRIDE",
+    "source": "Moneycontrol Playwright captures; explicit publication timestamp and exact symbol required"
+  },
+  "alert_persistence_minutes": 15,
+  "grouped_scoring": {},
+  "universe": {
+    "purpose": "Personal listed-stock research; known ETFs and index symbols are not stock diamonds",
+    "excluded_symbols": [
+      "NEXT50IETF",
+      "HEALTHADD"
+    ],
+    "excluded_patterns": [
+      "ETF$",
+      "BEES$",
+      "^NIFTY",
+      "^CNX",
+      "^SENSEX",
+      "^BANKNIFTY",
+      "-RE\\d*$",
+      "-W\\d*$",
+      "-RR$",
+      "-PP$",
+      "^LIQUID",
+      "IETF",
+      "GOLDBEES",
+      "^MON100",
+      "^MAFANG"
+    ],
+    "verified_sources": {
+      "NEXT50IETF": "https://www.nseindia.com/get-quote/equity/Next50ietf/ICICI-Prudential-Mutual-Fund---ICICI-Prudential-Nifty-Next-50-ETF",
+      "HEALTHADD": "https://www.nseindia.com/get-quote/equity/HEALTHADD/DSP-Mutual-Fund---DSP-Nifty-Healthcare-ETF"
+    },
+    "unmatched_instrument_type": "Symbols in nse_etf_symbols.json (NSE ETF security list) are excluded; other instrument types remain UNKNOWN",
+    "security_master_exclusions": [
+      "nse_etf_symbols.json"
+    ],
+    "liquidity": {
+      "enabled": true,
+      "volume_field": "daily volume",
+      "minimum_daily_volume_shares": 1000000,
+      "minimum_turnover_rupees": 100000000,
+      "rule": "PASS if cumulative daily volume >= 1,000,000 shares OR LTP x daily volume >= Rs 10 crore; missing = NOT AVAILABLE and blocks entry (watch-only). Note: early in the session cumulative volume is small, so this is conservative before ~10:00."
+    }
+  },
+  "alert_first": {
+    "bullish_primary": [
+      "BREAKOUT DETECTOR",
+      "EARLY MOMENTUM DISCOVERY",
+      "INSTITUTIONAL BUYING DETECTOR",
+      "SWING ACCUMULATION BUILDER",
+      "VOLUME BLAST DETECTOR"
+    ],
+    "bearish_primary": [
+      "RISK-OFF / LONG EXIT STATE",
+      "EXHAUSTION + SELLER DOMINANCE DETECTOR"
+    ],
+    "supporting_only": [
+      "TOP GAINER DETECTOR",
+      "TOP LOSER DETECTOR",
+      "SHORT EXIT (COVER EXIT)",
+      "SCANNER GROUP A — FRESH WEEKLY BULL CROSS",
+      "SCANNER GROUP B — FRESH WEEKLY BEAR CROSS"
+    ],
+    "minimum_directional_order_share": 0.6,
+    "minimum_optional_groups": 2,
+    "allow_top_loser_support_path": true,
+    "same_bucket_only": true,
+    "bucket_semantics": "Trigger boundary denotes completed five-minute bucket end; non-boundary times round up; never use before bucket completion",
+    "ignore_15m_before_ist": "09:30",
+    "early_structure": [
+      "ltp > or < vwap"
+    ],
+    "late_structure": [
+      "ltp > or < vwap",
+      "ltp > or < 15m vwap",
+      "ltp > or < 15m supertrend(7,3)"
+    ],
+    "mast_gate": "Opposite/conflicting visible weekly MAST veto; MAST NOT SHOWN is disclosed, not fabricated",
+    "label_score_bonus": 0,
+    "watchlist_never_execution": true,
+    "history_coverage": "Entry requires a fresh (<=180 s), exact-IST-date, gap-free alert history (incremental newest-first read that overlaps the previous gap-free read or reaches the end of an uncapped Day list). Symbol-list truncation is judged per candidate: only opposing families in the candidate's own bucket count, and absence is UNKNOWN (watch-only) only when a truncated list could flip the conflict decision.",
+    "history_coverage_changed_from_v6": "v6 blocked every entry whenever any alert row (e.g. Top Loser with 1,700+ symbols) was truncated at Chartink's ~199-symbol display limit.",
+    "maximum_entry_confluence_age_minutes": 15,
+    "entry_confluence_age_policy": "A NEW call requires its latest same-bucket confluence to be at most 15 minutes old at evaluation; older discoveries remain watchlist-only (prevents catch-up bursts from hours-old confluences).",
+    "strict_layers": true,
+    "cover_exit_veto": true
+  },
+  "modern_gates": {
+    "enabled": false,
+    "status": "DISABLED in v20.0: UNVALIDATED_USER_REQUESTED_v19_12; thresholds are not tuned or backtested. Missing data is NOT AVAILABLE and blocks a required gate (watch-only), it is never assumed to pass.",
+    "volume_ratio_field": "vo 20 sma - v/smar",
+    "rsi_field": "rsi",
+    "vwap_field": "vwap",
+    "atr_field": "15m avg true range",
+    "gates": {
+      "VWAP_PINCH_RECLAIM": {
+        "implemented": true,
+        "pinch": "LTP is on the trade side of VWAP and within pinch_atr_multiple * 15m ATR of it (price coiled at VWAP)",
+        "reclaim": "5m open was on the wrong side of VWAP and LTP is now on the trade side (VWAP reclaimed in the current 5m bucket)",
+        "pinch_atr_multiple": 0.5
+      },
+      "VOLUME_SPIKE": {
+        "implemented": true,
+        "rule": "relative volume (field volume_ratio_field, volume / SMA20 volume) strictly greater than minimum_relative_volume",
+        "minimum_relative_volume": 2.5
+      },
+      "RSI_MOMENTUM": {
+        "implemented": true,
+        "long": "RSI > long_rsi_minimum, OR bullish RSI divergence when divergence_enabled",
+        "short": "RSI < short_rsi_maximum (mirror of the long rule)",
+        "long_rsi_minimum": 60,
+        "short_rsi_maximum": 40,
+        "divergence_enabled": false,
+        "divergence_status": "NOT_IMPLEMENTED: needs a price/RSI swing history that the snapshot capture does not carry"
+      },
+      "ORDER_BLOCK_LIQUIDITY_SWEEP": {
+        "implemented": false,
+        "status": "PLACEHOLDER: needs intraday swing highs/lows and candle history. Reports NOT_IMPLEMENTED and never blocks or passes a candidate.",
+        "intended_logic": "Price takes out a prior swing low (long) / high (short), closes back inside the range, and holds above/below the originating order-block zone."
+      }
+    },
+    "long": {
+      "required": [
+        "VWAP_PINCH_RECLAIM",
+        "VOLUME_SPIKE",
+        "RSI_MOMENTUM"
+      ],
+      "placeholders": [
+        "ORDER_BLOCK_LIQUIDITY_SWEEP"
+      ]
+    },
+    "short": {
+      "required": [
+        "VWAP_PINCH_RECLAIM",
+        "VOLUME_SPIKE"
+      ],
+      "optional": [
+        "RSI_MOMENTUM"
+      ],
+      "placeholders": [
+        "ORDER_BLOCK_LIQUIDITY_SWEEP"
+      ]
+    }
+  },
+  "delta_update": {
+    "purpose": "Send only changed state to the LLM layer (new alerts, LTP moves, SL/target hits, lifecycle changes) instead of the full JSON each cycle.",
+    "ltp_change_threshold_pct": 0.1,
+    "always_include": [
+      "sl_hit",
+      "target_hit",
+      "lifecycle_change",
+      "new_alert",
+      "new_call"
+    ],
+    "full_snapshot_every_n_cycles": 60,
+    "llm_decides_trades": false
+  },
+  "eod_pattern_report": {
+    "winner_threshold_r": 2.0,
+    "reference_sets": [
+      "top_gainers",
+      "top_losers"
+    ],
+    "sentiment_source": "Moneycontrol Playwright captures (timestamped, exact symbol); missing news stays UNKNOWN",
+    "minimum_sample_for_any_conclusion": 30,
+    "note": "Descriptive only. A pattern is not called profitable below the minimum sample and never changes live rules."
+  },
+  "governance_v20": {
+    "status": "SHADOW / UNVALIDATED",
+    "note": "Chosen 2026-10-16 10:55 IST from shadow_replay.py: best of 11 variants on 09:20-10:46 data (48 calls, net +Rs265 on Rs1L/trade, mostly unresolved). Hindsight-selected; only results after 10:55 count as out-of-sample. Paper only."
+  },
+  "shadow": true
+}

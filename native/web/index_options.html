@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Index Options Paper</title>
+<style>
+  :root { --bg:#0b0f17; --fg:#dfe6f3; --muted:#8a96ab; --line:#1f2737; --up:#22c55e; --down:#ef4444; --accent:#00c8bc; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:13px/1.45 system-ui, sans-serif; }
+  main { max-width:1100px; margin:0 auto; padding:16px; }
+  h1 { font-size:16px; margin:0 0 4px; } .muted { color:var(--muted); }
+  .badge { display:inline-block; padding:1px 6px; border:1px solid var(--accent); color:var(--accent); border-radius:4px; font-size:11px; }
+  .wrap { overflow-x:auto; margin:12px 0; }
+  table { border-collapse:collapse; width:100%; min-width:640px; }
+  th, td { text-align:left; padding:4px 8px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th { color:var(--muted); font-weight:500; }
+  .UP, .LONG, .pos { color:var(--up); } .DOWN, .SHORT, .neg { color:var(--down); }
+  .err { color:var(--down); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Index options — paper <span class="badge">INDEX_OPTIONS_PAPER_V1</span></h1>
+  <div class="muted" id="note">Loading…</div>
+  <div class="wrap"><table id="und"></table></div>
+  <div id="totals" class="muted"></div>
+  <div class="wrap"><table id="pos"></table></div>
+  <div id="err" class="err"></div>
+</main>
+<script>
+const esc = s => String(s ?? "—").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num = (v, d=2) => (v === null || v === undefined) ? "—" : Number(v).toFixed(d);
+const sign = v => v > 0 ? "pos" : v < 0 ? "neg" : "";
+function row(cells, tag="td") { return "<tr>" + cells.map(c => `<${tag}${c.cls ? ` class="${c.cls}"` : ""}>${c.html ?? esc(c)}</${tag}>`).join("") + "</tr>"; }
+async function load() {
+  try {
+    const r = await fetch("/api/index-options", {cache: "no-store"});
+    if (!r.ok) { document.getElementById("note").textContent = "Index options paper arm is OFF."; return; }
+    const s = await r.json();
+    document.getElementById("note").textContent = s.note + "  Session " + s.session + ", policy " + s.policy_hash +
+      ", fee tariff " + s.fees.tariff + " (unresolved: " + s.fees.unresolved.join("; ") + ").";
+    let h = row(["Underlying", "Spot", "5m", "15m", "Signal", "Expiry", "Lot", "Status"], "th");
+    for (const [u, x] of Object.entries(s.underlyings)) {
+      h += x.disabled ? row([u, "", "", "", "", "", "", x.disabled])
+        : row([u, num(x.spot), {html: esc(x.tf5), cls: x.tf5}, {html: esc(x.tf15), cls: x.tf15},
+               {html: esc(x.signal), cls: x.signal}, x.expiry, x.lot_size, "active"]);
+    }
+    document.getElementById("und").innerHTML = h;
+    const t = s.totals;
+    document.getElementById("totals").innerHTML = `Closed today ${t.closed} · gross ₹${num(t.gross)} · fees ₹${num(t.fees)} · ` +
+      `<span class="${sign(t.net)}">net ₹${num(t.net)}</span> · ${s.subscribed_option_keys} option keys subscribed`;
+    let p = row(["Contract", "Side", "Qty", "Entry", "Basis", "Exit / mark", "Basis", "Reason", "Net ₹", "State"], "th");
+    for (const x of s.positions) {
+      const mark = x.state === "OPEN" ? (x.mark ? num(x.mark) + " (mark)" : "—") : num(x.exit_price);
+      const net = x.state === "OPEN" ? x.unrealised_gross : x.net;
+      p += row([x.trading_symbol, {html: esc(x.side), cls: x.side}, x.quantity, num(x.entry_price), x.entry_basis,
+                mark, x.exit_basis, x.exit_reason, {html: num(net), cls: sign(net)}, x.state]);
+    }
+    document.getElementById("pos").innerHTML = s.positions.length ? p : row(["No paper positions today."]);
+    document.getElementById("err").textContent = s.last_error ? "Last error: " + s.last_error : "";
+  } catch (e) { document.getElementById("err").textContent = "Could not load: " + e; }
+}
+load(); setInterval(load, 10000);
+</script>
+</body>
+</html>

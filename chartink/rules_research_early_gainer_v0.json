@@ -1,0 +1,26 @@
+{
+  "version": "early-gainer-v0-RESEARCH-SHADOW-2026-10-19",
+  "status": "RESEARCH SHADOW ONLY. Not read by quanttrade_engine.py; never opens paper_calls, never touches the main ledger, accounting or UI. No promotion before minimum_sessions_before_promotion sessions.",
+  "purpose": "Fair, point-in-time test of the manual 'watch the dashboard top gainers' idea. Every symbol with a qualifying alert is recorded (the denominator), not only eventual winners.",
+  "long": {
+    "alert_family": "TOP GAINER DETECTOR",
+    "circuit_change_bands_pct": [20, 10, 5]
+  },
+  "short": {
+    "alert_family": "TOP LOSER DETECTOR",
+    "circuit_change_bands_pct": [20, 10, 5],
+    "require_untruncated_alert_rows": true
+  },
+  "entry_window_ist": ["09:20", "10:30"],
+  "entry": "First captured dashboard LTP strictly after the symbol's first in-window alert trigger (any dashboard table).",
+  "maximum_entry_delay_minutes": 15,
+  "minimum_price_rupees": 20,
+  "circuit_change_tolerance_pct": 0.25,
+  "atr_field": "avg true range",
+  "stop_atr_multiple": 1.0,
+  "trail_activation_atr_multiple": 1.0,
+  "trail_atr_multiple": 1.0,
+  "time_exit_ist": "15:20",
+  "market_close_ist": "15:30",
+  "minimum_sessions_before_promotion": 10
+}
