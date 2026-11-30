@@ -29,11 +29,14 @@ input,select{background:var(--panel);color:var(--text);border:1px solid var(--li
 <div id="out"><p class="mute">Loading…</p></div>
 <script src="/liquidity_capacity.js?v=liqcap-20261118"></script>
 <script>
+// HOSTED-SAME-ORIGIN-V1 (same text as card_chart.js appBase)
+function appBase(loc){return loc&&(loc.port==='8788'||(/^https?:$/.test(loc.protocol||'')&&!/^(127\.0\.0\.1|localhost|\[::1\])$/.test(loc.hostname||'')))?'':'http://127.0.0.1:8788';}
+
 // 18 Nov: modelled whole-share liquidity ceiling (LIQCAP_V1_RESEARCH, display only; cash excluded; not a fill).
 // Window from each lifecycle's own holding: weekly LONG -> 30-min window; same-session SHORT -> 5-min window;
 // a short without verified same-session holding (or an overnight short) -> UNKNOWN. Child slice always UNKNOWN.
 const LQON=typeof LiqCap!=='undefined';
-if(LQON){try{LiqCap.configure({base:location.port==='8788'?'':'http://127.0.0.1:8788'});const st=document.createElement('style');st.textContent=LiqCap.CSS;document.head.appendChild(st);LiqCap.install(document);}catch(_){}}
+if(LQON){try{LiqCap.configure({base:appBase(location)});const st=document.createElement('style');st.textContent=LiqCap.CSS;document.head.appendChild(st);LiqCap.install(document);}catch(_){}}
 const LQrec=(r,side)=>({symbol:r.symbol,side:r.side||side,strategy:'MAST_WEEKLY_ONLY_V1',holding:LiqCap.mastHolding(V,r.side||side,r),quantity:r.quantity,quantity_basis:r.quantity_source||r.quantity_basis,return_frozen:r.return_frozen,exit_time:r.exit_time,state:r.state});
 const LQo=(r,side)=>({});   // window from the lifecycle's own holding: same-day short 5-min, weekly long 30-min
 const LQB=(r,side)=>LQON?LiqCap.badge(LQrec(r,side),LQo(r,side)):'—';

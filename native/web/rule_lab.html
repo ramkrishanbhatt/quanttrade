@@ -20,10 +20,13 @@ th{color:var(--mute);font-weight:600} .warn{color:var(--warn)} .ok,.up{color:var
 <p id="assume"></p></section>
 <script src="/liquidity_capacity.js?v=liqcap-20261118"></script>
 <script>
+// HOSTED-SAME-ORIGIN-V1 (same text as card_chart.js appBase)
+function appBase(loc){return loc&&(loc.port==='8788'||(/^https?:$/.test(loc.protocol||'')&&!/^(127\.0\.0\.1|localhost|\[::1\])$/.test(loc.hostname||'')))?'':'http://127.0.0.1:8788';}
+
 // 18 Nov: modelled whole-share liquidity ceiling for Rule Lab trials (LIQCAP_V1_RESEARCH, display only, cash excluded).
 // Trials carry no horizon metadata, so both windows are shown as HORIZON ? (never defaulted to intraday).
 const LQON=typeof LiqCap!=='undefined';
-if(LQON){try{LiqCap.configure({base:location.port==='8788'?'':'http://127.0.0.1:8788'});const st=document.createElement('style');st.textContent=LiqCap.CSS;document.head.appendChild(st);}catch(_){}}
+if(LQON){try{LiqCap.configure({base:appBase(location)});const st=document.createElement('style');st.textContent=LiqCap.CSS;document.head.appendChild(st);}catch(_){}}
 const LQB=t=>LQON?LiqCap.badge({symbol:t.symbol,side:t.side}):'—';
 let lqAt=0;
 function LQR(strats){if(!LQON||Date.now()-lqAt<30000)return;lqAt=Date.now();

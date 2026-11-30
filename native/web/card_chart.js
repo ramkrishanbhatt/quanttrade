@@ -100,6 +100,9 @@
   if(!p.every((v,i)=>typeof v==='number'&&Number.isFinite(v)&&(s[i]==='i'?Number.isInteger(v)&&v>=1&&v<=500:s[i]==='f'?v>0&&v<=20:v>=0&&v<=100)))return false;
   if(k==='piv'&&p[1]>5)return false;if(k==='rsi'&&!(p[2]>p[3]))return false;if(k==='macd'&&!(p[0]<p[1]))return false;return true;}
  const api={sma,ema,rma,atr,supertrend,bollinger,rsi,macd,vwap,mastColour,mastStates,mastSignals,pivotLevels,pivotPeriods,periodKey,PIVOT_PERIOD,levels,markers,validParams};
+ // HOSTED-SAME-ORIGIN-V1: hosted pages (http/https on a non-loopback host) call their own origin; local use is unchanged.
+ function appBase(loc){return loc&&(loc.port==='8788'||(/^https?:$/.test(loc.protocol||'')&&!/^(127\.0\.0\.1|localhost|\[::1\])$/.test(loc.hostname||'')))?'':'http://127.0.0.1:8788';}
+ api.appBase=appBase;
  root.CardChart=api;
  if(typeof module!=='undefined'&&module.exports){module.exports=api;return;}
 
@@ -120,7 +123,7 @@
  try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&TFS.includes(s.tf)){cfg.tf=s.tf;cfg.preset=PRESETS[s.preset]?s.preset:'custom';
   for(const k in DEF)if(s.ind?.[k]){const p=(s.ind[k].p||[]).map(Number);cfg.ind[k]={on:!!s.ind[k].on,p:validParams(k,p)?p:DEF[k].p.slice()};}}}catch(_){}
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(cfg));}catch(_){}};
- const base=root.CARD_CHART_BASE??(location.port==='8788'?'':'http://127.0.0.1:8788');
+ const base=root.CARD_CHART_BASE??appBase(location);
  const C={up:'#26a69a',down:'#ef5350',ema:'#26c6da',sma:'#ff9800',vwap:'#2962ff',bb:'#5c9ded',stUp:'#2e7d32',stDn:'#c62828',piv:'#f59f00',
   lime:'#00e676',blue:'#2962ff',red:'#ff1744',purple:'#aa00ff',rsi:'#7e57c2',rsiMa:'#2196f3',macd:'#2196f3',sig:'#ff9800',grid:'#161e2e',text:'#9aa4b2',bg:'#0b0f17'};
  const A={lime:'rgba(0,230,118,.3)',blue:'rgba(41,98,255,.3)',red:'rgba(255,23,68,.3)',purple:'rgba(170,0,255,.3)'};
